@@ -1,4 +1,4 @@
-defmodule SferaDoc.Pdf.HotCache do
+defmodule Docex.Pdf.HotCache do
   @moduledoc """
   Fast, ephemeral hot cache for rendered PDF binaries.
 
@@ -13,18 +13,18 @@ defmodule SferaDoc.Pdf.HotCache do
   **Disabled by default.** Enable via:
 
       # Redis backend
-      config :sfera_doc, :pdf_hot_cache,
+      config :docex, :pdf_hot_cache,
         adapter: :redis,
         ttl: 60           # seconds
 
       # ETS backend
-      config :sfera_doc, :pdf_hot_cache,
+      config :docex, :pdf_hot_cache,
         adapter: :ets,
         ttl: 300
 
-  The Redis backend reuses `config :sfera_doc, :redis` by default. Override with:
+  The Redis backend reuses `config :docex, :redis` by default. Override with:
 
-      config :sfera_doc, :pdf_hot_cache,
+      config :docex, :pdf_hot_cache,
         adapter: :redis,
         ttl: 60,
         redis: [host: "cache.host", port: 6379]
@@ -40,8 +40,8 @@ defmodule SferaDoc.Pdf.HotCache do
   require Logger
 
   @redis_conn Module.concat(__MODULE__, Redis)
-  @ets_table :sfera_doc_pdf_hot_cache
-  @redis_prefix "sfera_doc:pdf"
+  @ets_table :docex_pdf_hot_cache
+  @redis_prefix "docex:pdf"
   @sweep_interval_ms 60_000
 
   # ---------------------------------------------------------------------------
@@ -159,7 +159,7 @@ defmodule SferaDoc.Pdf.HotCache do
         {:ok, binary}
 
       {:error, reason} ->
-        Logger.warning("SferaDoc.Pdf.HotCache: Redis get failed for #{key}: #{inspect(reason)}")
+        Logger.warning("Docex.Pdf.HotCache: Redis get failed for #{key}: #{inspect(reason)}")
         :miss
     end
   end
@@ -173,7 +173,7 @@ defmodule SferaDoc.Pdf.HotCache do
         :ok
 
       {:error, reason} ->
-        Logger.warning("SferaDoc.Pdf.HotCache: Redis put failed for #{key}: #{inspect(reason)}")
+        Logger.warning("Docex.Pdf.HotCache: Redis put failed for #{key}: #{inspect(reason)}")
         :ok
     end
   end
@@ -231,16 +231,16 @@ defmodule SferaDoc.Pdf.HotCache do
   # ---------------------------------------------------------------------------
 
   defp adapter do
-    SferaDoc.Config.pdf_hot_cache_adapter()
+    Docex.Config.pdf_hot_cache_adapter()
   end
 
   defp hot_cache_ttl do
-    SferaDoc.Config.pdf_hot_cache_ttl()
+    Docex.Config.pdf_hot_cache_ttl()
   end
 
   defp redis_opts do
-    case Application.get_env(:sfera_doc, :pdf_hot_cache, [])[:redis] do
-      nil -> normalize_redis_opts(SferaDoc.Config.redis_config())
+    case Application.get_env(:docex, :pdf_hot_cache, [])[:redis] do
+      nil -> normalize_redis_opts(Docex.Config.redis_config())
       opts -> normalize_redis_opts(opts)
     end
   end

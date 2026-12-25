@@ -1,14 +1,14 @@
-defmodule SferaDoc.Store.ETSTest do
+defmodule Docex.Store.ETSTest do
   use ExUnit.Case, async: false
 
   @moduletag :ets
 
-  alias SferaDoc.{Store, Template}
-  alias SferaDoc.Store.ETS
+  alias Docex.{Store, Template}
+  alias Docex.Store.ETS
 
   setup do
     # Configure ETS store
-    Application.put_env(:sfera_doc, :store, adapter: ETS)
+    Application.put_env(:docex, :store, adapter: ETS)
 
     # Start the ETS store if not already started
     case GenServer.whereis(ETS) do

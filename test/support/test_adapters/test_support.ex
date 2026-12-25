@@ -1,7 +1,7 @@
-defmodule SferaDoc.TestSupport do
+defmodule Docex.TestSupport do
   @moduledoc false
 
-  @counters_table :sfera_doc_test_counters
+  @counters_table :docex_test_counters
 
   def reset_counters do
     case :ets.whereis(@counters_table) do

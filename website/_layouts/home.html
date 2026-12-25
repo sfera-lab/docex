@@ -87,7 +87,7 @@ layout: default
                     </h3>
                     <p class="small text-body-secondary mb-0">
                         Declare required and optional variables per template. 
-                        SferaDoc validates them before rendering and returns clear errors.
+                        Docex validates them before rendering and returns clear errors.
                     </p>
                 </div>
             </div>
@@ -115,7 +115,7 @@ layout: default
     <div class="card border-9">
         <div class="card-body p-4">
             <p class="mb-2 text-body-secondary small">Add to <code>mix.exs</code>:</p>
-            <pre class="mb-0"><code class="language-elixir">{:sfera_doc, "~> 0.1"}</code></pre>
+            <pre class="mb-0"><code class="language-elixir">{:docex, "~> 0.1"}</code></pre>
         </div>
     </div>
 </section>
@@ -126,19 +126,19 @@ layout: default
     <div class="card border-0 shadow-sm">
         <div class="card-body p-4">
             <pre class="mb-0"><code class="language-elixir"># 1. Configure a storage backend
-config :sfera_doc, :store,
-  adapter: SferaDoc.Store.Ecto,
+config :docex, :store,
+  adapter: Docex.Store.Ecto,
   repo: MyApp.Repo
 
 # 2. Create a template
-{:ok, _} = SferaDoc.create_template(
+{:ok, _} = Docex.create_template(
   "invoice",
   "&lt;h1&gt;Invoice for {{ customer_name }}&lt;/h1&gt;",
   variables_schema: %{"required" =&gt; ["customer_name"]}
 )
 
 # 3. Render to PDF
-{:ok, pdf} = SferaDoc.render("invoice", %{"customer_name" =&gt; "Acme Corp"})
+{:ok, pdf} = Docex.render("invoice", %{"customer_name" =&gt; "Acme Corp"})
 File.write!("invoice.pdf", pdf)</code></pre>
         </div>
     </div>

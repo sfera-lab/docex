@@ -1,18 +1,18 @@
-defmodule SferaDoc.Pdf.ObjectStoreTest do
+defmodule Docex.Pdf.ObjectStoreTest do
   use ExUnit.Case, async: false
 
   import ExUnit.CaptureLog
 
-  alias SferaDoc.Pdf.ObjectStore
+  alias Docex.Pdf.ObjectStore
 
   setup do
-    original = Application.get_env(:sfera_doc, :pdf_object_store)
+    original = Application.get_env(:docex, :pdf_object_store)
 
     on_exit(fn ->
       if original do
-        Application.put_env(:sfera_doc, :pdf_object_store, original)
+        Application.put_env(:docex, :pdf_object_store, original)
       else
-        Application.delete_env(:sfera_doc, :pdf_object_store)
+        Application.delete_env(:docex, :pdf_object_store)
       end
     end)
 
@@ -21,12 +21,12 @@ defmodule SferaDoc.Pdf.ObjectStoreTest do
 
   describe "worker_spec/0" do
     test "returns nil when no adapter configured" do
-      Application.delete_env(:sfera_doc, :pdf_object_store)
+      Application.delete_env(:docex, :pdf_object_store)
       assert ObjectStore.worker_spec() == nil
     end
 
     test "returns adapter worker spec when configured" do
-      Application.put_env(:sfera_doc, :pdf_object_store, adapter: SferaDoc.TestObjectStore)
+      Application.put_env(:docex, :pdf_object_store, adapter: Docex.TestObjectStore)
 
       assert ObjectStore.worker_spec() == nil
     end
@@ -34,58 +34,58 @@ defmodule SferaDoc.Pdf.ObjectStoreTest do
 
   describe "get/3 with no adapter" do
     test "returns :miss when no adapter configured" do
-      Application.delete_env(:sfera_doc, :pdf_object_store)
+      Application.delete_env(:docex, :pdf_object_store)
       assert ObjectStore.get("test", 1, "hash") == :miss
     end
   end
 
   describe "put/4 with no adapter" do
     test "returns :ok when no adapter configured" do
-      Application.delete_env(:sfera_doc, :pdf_object_store)
+      Application.delete_env(:docex, :pdf_object_store)
       assert ObjectStore.put("test", 1, "hash", "data") == :ok
     end
   end
 
   describe "get/3 with adapter" do
     test "returns result from adapter" do
-      Application.put_env(:sfera_doc, :pdf_object_store, adapter: SferaDoc.TestObjectStore)
+      Application.put_env(:docex, :pdf_object_store, adapter: Docex.TestObjectStore)
 
-      SferaDoc.TestObjectStore.reset()
-      SferaDoc.TestObjectStore.put("test", 1, "hash", "pdf-data")
+      Docex.TestObjectStore.reset()
+      Docex.TestObjectStore.put("test", 1, "hash", "pdf-data")
 
       assert {:ok, "pdf-data"} = ObjectStore.get("test", 1, "hash")
     end
 
     test "returns :miss when adapter returns :miss" do
-      Application.put_env(:sfera_doc, :pdf_object_store, adapter: SferaDoc.TestObjectStore)
+      Application.put_env(:docex, :pdf_object_store, adapter: Docex.TestObjectStore)
 
-      SferaDoc.TestObjectStore.reset()
+      Docex.TestObjectStore.reset()
       assert ObjectStore.get("nonexistent", 1, "hash") == :miss
     end
 
     test "returns :miss when adapter returns error" do
       # TestObjectStore doesn't return errors, but the facade handles them
-      Application.put_env(:sfera_doc, :pdf_object_store, adapter: SferaDoc.TestObjectStore)
+      Application.put_env(:docex, :pdf_object_store, adapter: Docex.TestObjectStore)
 
-      SferaDoc.TestObjectStore.reset()
+      Docex.TestObjectStore.reset()
       assert ObjectStore.get("test", 1, "hash") == :miss
     end
   end
 
   describe "put/4 with adapter" do
     test "stores via adapter" do
-      Application.put_env(:sfera_doc, :pdf_object_store, adapter: SferaDoc.TestObjectStore)
+      Application.put_env(:docex, :pdf_object_store, adapter: Docex.TestObjectStore)
 
-      SferaDoc.TestObjectStore.reset()
+      Docex.TestObjectStore.reset()
       assert :ok = ObjectStore.put("test", 1, "hash", "pdf-data")
-      assert {:ok, "pdf-data"} = SferaDoc.TestObjectStore.get("test", 1, "hash")
+      assert {:ok, "pdf-data"} = Docex.TestObjectStore.get("test", 1, "hash")
     end
 
     test "returns :ok even when adapter fails" do
       # The facade swallows errors and logs them
-      Application.put_env(:sfera_doc, :pdf_object_store, adapter: SferaDoc.TestObjectStore)
+      Application.put_env(:docex, :pdf_object_store, adapter: Docex.TestObjectStore)
 
-      SferaDoc.TestObjectStore.reset()
+      Docex.TestObjectStore.reset()
       # TestObjectStore always succeeds, but the behavior is :ok on error
       assert :ok = ObjectStore.put("test", 1, "hash", "data")
     end
@@ -100,14 +100,14 @@ defmodule SferaDoc.Pdf.ObjectStoreTest do
         def put(_name, _version, _hash, _binary), do: {:error, :storage_failure}
       end
 
-      Application.put_env(:sfera_doc, :pdf_object_store, adapter: FailingAdapter)
+      Application.put_env(:docex, :pdf_object_store, adapter: FailingAdapter)
 
       log =
         capture_log(fn ->
           assert :ok = ObjectStore.put("test", 1, "hash", "data")
         end)
 
-      assert log =~ "SferaDoc.Pdf.ObjectStore: failed to store PDF"
+      assert log =~ "Docex.Pdf.ObjectStore: failed to store PDF"
       assert log =~ "test/1"
       assert log =~ "storage_failure"
     end
@@ -119,7 +119,7 @@ defmodule SferaDoc.Pdf.ObjectStoreTest do
         def put(_name, _version, _hash, _binary), do: {:error, {:network_error, "timeout"}}
       end
 
-      Application.put_env(:sfera_doc, :pdf_object_store, adapter: ErrorAdapter)
+      Application.put_env(:docex, :pdf_object_store, adapter: ErrorAdapter)
 
       # Get should return :miss on error
       assert :miss = ObjectStore.get("test", 1, "hash")

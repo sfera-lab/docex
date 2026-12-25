@@ -1,14 +1,14 @@
-defmodule SferaDoc.Pdf.ObjectStore.AzureTest do
+defmodule Docex.Pdf.ObjectStore.AzureTest do
   use ExUnit.Case, async: false
 
   @moduletag :azure
 
-  alias SferaDoc.Pdf.ObjectStore.Azure
+  alias Docex.Pdf.ObjectStore.Azure
 
   # Azurite default credentials (well-known development credentials)
   @storage_account_name "devstoreaccount1"
   @storage_account_key "Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw=="
-  @container "test-sfera-doc"
+  @container "test-docex"
 
   setup_all do
     # Check if Azurite is running
@@ -36,7 +36,7 @@ defmodule SferaDoc.Pdf.ObjectStore.AzureTest do
     )
 
     # Configure Azure adapter
-    Application.put_env(:sfera_doc, :pdf_object_store,
+    Application.put_env(:docex, :pdf_object_store,
       adapter: Azure,
       container: @container,
       prefix: "test/"
@@ -152,7 +152,7 @@ defmodule SferaDoc.Pdf.ObjectStore.AzureTest do
         api_url: "http://127.0.0.1:99999/invalidaccount"
       )
 
-      Application.put_env(:sfera_doc, :pdf_object_store,
+      Application.put_env(:docex, :pdf_object_store,
         adapter: Azure,
         container: "invalid",
         prefix: "test/"
@@ -168,7 +168,7 @@ defmodule SferaDoc.Pdf.ObjectStore.AzureTest do
         api_url: "http://127.0.0.1:10000/#{@storage_account_name}"
       )
 
-      Application.put_env(:sfera_doc, :pdf_object_store,
+      Application.put_env(:docex, :pdf_object_store,
         adapter: Azure,
         container: @container,
         prefix: "test/"

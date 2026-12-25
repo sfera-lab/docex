@@ -1,11 +1,11 @@
-defmodule SferaDoc.PdfEngine.ChromicPDF do
+defmodule Docex.PdfEngine.ChromicPDF do
   @moduledoc """
   Default PDF engine adapter backed by `ChromicPDF`.
   """
 
   require Logger
 
-  @behaviour SferaDoc.PdfEngine.Adapter
+  @behaviour Docex.PdfEngine.Adapter
 
   @impl true
   def render(html, opts) do

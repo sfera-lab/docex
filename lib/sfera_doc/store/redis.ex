@@ -1,22 +1,22 @@
-defmodule SferaDoc.Store.Redis do
+defmodule Docex.Store.Redis do
   @moduledoc """
-  Redis-backed storage adapter for SferaDoc.
+  Redis-backed storage adapter for Docex.
 
   Uses `Redix` for communication. Starts and owns its own Redis connection
-  within the SferaDoc supervision tree.
+  within the Docex supervision tree.
 
   ## Configuration
 
-      config :sfera_doc, :store,
-        adapter: SferaDoc.Store.Redis
+      config :docex, :store,
+        adapter: Docex.Store.Redis
 
       # Redis connection options (host/port or URI)
-      config :sfera_doc, :redis,
+      config :docex, :redis,
         host: "localhost",
         port: 6379
 
       # Or with a URI:
-      config :sfera_doc, :redis, "redis://localhost:6379"
+      config :docex, :redis, "redis://localhost:6379"
 
   ## Key Schema
 
@@ -29,9 +29,10 @@ defmodule SferaDoc.Store.Redis do
   All template names are tracked in `sfera_doc:names` (a Redis set).
   """
 
-  @behaviour SferaDoc.Store.Adapter
+  @behaviour Docex.Store.Adapter
 
   @conn __MODULE__
+  # Keeps the library's former name so existing templates are still found.
   @prefix "sfera_doc"
   @names_key "#{@prefix}:names"
 
@@ -39,9 +40,9 @@ defmodule SferaDoc.Store.Redis do
   # Adapter callbacks
   # ---------------------------------------------------------------------------
 
-  @impl SferaDoc.Store.Adapter
+  @impl Docex.Store.Adapter
   def worker_spec do
-    opts = SferaDoc.Config.redis_config()
+    opts = Docex.Config.redis_config()
 
     conn_opts =
       cond do
@@ -52,7 +53,7 @@ defmodule SferaDoc.Store.Redis do
     Redix.child_spec(conn_opts)
   end
 
-  @impl SferaDoc.Store.Adapter
+  @impl Docex.Store.Adapter
   def get(name) do
     with {:ok, raw_version} <- Redix.command(@conn, ["GET", active_key(name)]),
          version when not is_nil(version) <- raw_version,
@@ -65,7 +66,7 @@ defmodule SferaDoc.Store.Redis do
     end
   end
 
-  @impl SferaDoc.Store.Adapter
+  @impl Docex.Store.Adapter
   def get_version(name, version) do
     case Redix.command(@conn, ["GET", template_key(name, to_string(version))]) do
       {:ok, nil} -> {:error, :not_found}
@@ -74,7 +75,7 @@ defmodule SferaDoc.Store.Redis do
     end
   end
 
-  @impl SferaDoc.Store.Adapter
+  @impl Docex.Store.Adapter
   def put(template) do
     with {:ok, next_v} <- next_version(template.name) do
       new_template = %{template | version: next_v, is_active: true}
@@ -97,7 +98,7 @@ defmodule SferaDoc.Store.Redis do
     end
   end
 
-  @impl SferaDoc.Store.Adapter
+  @impl Docex.Store.Adapter
   def list do
     with {:ok, names} <- Redix.command(@conn, ["SMEMBERS", @names_key]) do
       templates =
@@ -113,7 +114,7 @@ defmodule SferaDoc.Store.Redis do
     end
   end
 
-  @impl SferaDoc.Store.Adapter
+  @impl Docex.Store.Adapter
   def list_versions(name) do
     with {:ok, versions} <- Redix.command(@conn, ["ZRANGE", versions_key(name), 0, -1]) do
       templates =
@@ -131,7 +132,7 @@ defmodule SferaDoc.Store.Redis do
     end
   end
 
-  @impl SferaDoc.Store.Adapter
+  @impl Docex.Store.Adapter
   def activate_version(name, version) do
     v_str = to_string(version)
 
@@ -160,7 +161,7 @@ defmodule SferaDoc.Store.Redis do
     end
   end
 
-  @impl SferaDoc.Store.Adapter
+  @impl Docex.Store.Adapter
   def delete(name) do
     with {:ok, versions} <- Redix.command(@conn, ["ZRANGE", versions_key(name), 0, -1]) do
       template_keys = Enum.map(versions, &template_key(name, &1))
@@ -198,7 +199,7 @@ defmodule SferaDoc.Store.Redis do
     end
   end
 
-  defp encode_template(%SferaDoc.Template{} = t) do
+  defp encode_template(%Docex.Template{} = t) do
     t
     |> Map.from_struct()
     |> Map.update(:inserted_at, nil, &datetime_to_string/1)
@@ -209,7 +210,7 @@ defmodule SferaDoc.Store.Redis do
   defp decode_template(json) do
     data = Jason.decode!(json, keys: :atoms)
 
-    %SferaDoc.Template{
+    %Docex.Template{
       id: data[:id],
       name: data[:name],
       body: data[:body],

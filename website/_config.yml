@@ -1,10 +1,10 @@
-title: "SferaDoc"
+title: "Docex"
 
-description: "SferaDoc is an extensible Elixir library for generating PDFs."
+description: "Docex is an extensible Elixir library for generating PDFs."
 url: "https://www.sferadoc.xyz"
 baseurl: ""
-github_url: "https://github.com/sfera-lab/sfera_doc"
-hex_url: "https://hex.pm/packages/sfera_doc"
+github_url: "https://github.com/sfera-lab/docex"
+hex_url: "https://hex.pm/packages/docex"
 
 author:
   name: "Andre' Vella"

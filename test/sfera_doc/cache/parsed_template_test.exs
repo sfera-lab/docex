@@ -1,7 +1,7 @@
-defmodule SferaDoc.Cache.ParsedTemplateTest do
+defmodule Docex.Cache.ParsedTemplateTest do
   use ExUnit.Case, async: false
 
-  alias SferaDoc.Cache.ParsedTemplate
+  alias Docex.Cache.ParsedTemplate
 
   @sample_ast {:template, [children: [{:text, "Hello"}]]}
 
@@ -13,7 +13,7 @@ defmodule SferaDoc.Cache.ParsedTemplateTest do
     end
 
     # Store original config
-    original_config = Application.get_env(:sfera_doc, :cache)
+    original_config = Application.get_env(:docex, :cache)
 
     on_exit(fn ->
       case GenServer.whereis(ParsedTemplate) do
@@ -22,9 +22,9 @@ defmodule SferaDoc.Cache.ParsedTemplateTest do
       end
 
       if original_config do
-        Application.put_env(:sfera_doc, :cache, original_config)
+        Application.put_env(:docex, :cache, original_config)
       else
-        Application.delete_env(:sfera_doc, :cache)
+        Application.delete_env(:docex, :cache)
       end
     end)
 
@@ -33,7 +33,7 @@ defmodule SferaDoc.Cache.ParsedTemplateTest do
 
   describe "worker_spec/0 when cache is enabled" do
     test "returns valid worker spec" do
-      Application.put_env(:sfera_doc, :cache, enabled: true)
+      Application.put_env(:docex, :cache, enabled: true)
 
       spec = ParsedTemplate.worker_spec()
       assert spec.id == ParsedTemplate
@@ -45,7 +45,7 @@ defmodule SferaDoc.Cache.ParsedTemplateTest do
 
   describe "worker_spec/0 when cache is disabled" do
     test "returns nil" do
-      Application.put_env(:sfera_doc, :cache, enabled: false)
+      Application.put_env(:docex, :cache, enabled: false)
 
       assert ParsedTemplate.worker_spec() == nil
     end
@@ -53,7 +53,7 @@ defmodule SferaDoc.Cache.ParsedTemplateTest do
 
   describe "get/2 and put/3 when cache is enabled" do
     setup do
-      Application.put_env(:sfera_doc, :cache, enabled: true, ttl: 2)
+      Application.put_env(:docex, :cache, enabled: true, ttl: 2)
 
       case ParsedTemplate.start_link() do
         {:ok, _pid} -> :ok
@@ -186,7 +186,7 @@ defmodule SferaDoc.Cache.ParsedTemplateTest do
 
   describe "invalidate/2 when cache is enabled" do
     setup do
-      Application.put_env(:sfera_doc, :cache, enabled: true, ttl: 300)
+      Application.put_env(:docex, :cache, enabled: true, ttl: 300)
 
       case ParsedTemplate.start_link() do
         {:ok, _pid} -> :ok
@@ -232,7 +232,7 @@ defmodule SferaDoc.Cache.ParsedTemplateTest do
 
   describe "when cache is disabled" do
     setup do
-      Application.put_env(:sfera_doc, :cache, enabled: false)
+      Application.put_env(:docex, :cache, enabled: false)
       :ok
     end
 
@@ -255,7 +255,7 @@ defmodule SferaDoc.Cache.ParsedTemplateTest do
 
   describe "GenServer lifecycle" do
     test "starts successfully" do
-      Application.put_env(:sfera_doc, :cache, enabled: true)
+      Application.put_env(:docex, :cache, enabled: true)
 
       assert {:ok, pid} = ParsedTemplate.start_link()
       assert Process.alive?(pid)
@@ -263,15 +263,15 @@ defmodule SferaDoc.Cache.ParsedTemplateTest do
     end
 
     test "creates ETS table on init" do
-      Application.put_env(:sfera_doc, :cache, enabled: true)
+      Application.put_env(:docex, :cache, enabled: true)
       {:ok, _pid} = ParsedTemplate.start_link()
 
       # Verify ETS table exists
-      assert :ets.info(:sfera_doc_ast_cache) != :undefined
+      assert :ets.info(:docex_ast_cache) != :undefined
     end
 
     test "stops gracefully" do
-      Application.put_env(:sfera_doc, :cache, enabled: true)
+      Application.put_env(:docex, :cache, enabled: true)
       {:ok, pid} = ParsedTemplate.start_link()
 
       GenServer.stop(pid)
@@ -282,16 +282,16 @@ defmodule SferaDoc.Cache.ParsedTemplateTest do
 
   describe "default configuration" do
     test "cache is enabled by default" do
-      Application.delete_env(:sfera_doc, :cache)
+      Application.delete_env(:docex, :cache)
 
       # Should be enabled by default
-      assert SferaDoc.Config.cache_enabled?() == true
+      assert Docex.Config.cache_enabled?() == true
     end
 
     test "default TTL is 300 seconds" do
-      Application.delete_env(:sfera_doc, :cache)
+      Application.delete_env(:docex, :cache)
 
-      assert SferaDoc.Config.cache_ttl() == 300
+      assert Docex.Config.cache_ttl() == 300
     end
   end
 end

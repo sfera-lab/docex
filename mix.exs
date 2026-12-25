@@ -1,12 +1,12 @@
-defmodule SferaDoc.MixProject do
+defmodule Docex.MixProject do
   use Mix.Project
 
   @version "0.1.0"
-  @source_url "https://github.com/sfera-lab/sfera-doc"
+  @source_url "https://github.com/sfera-lab/docex"
 
   def project do
     [
-      app: :sfera_doc,
+      app: :docex,
       version: @version,
       elixir: "~> 1.15",
       elixirc_paths: elixirc_paths(Mix.env()),
@@ -23,7 +23,7 @@ defmodule SferaDoc.MixProject do
   def application do
     [
       extra_applications: [:logger, :crypto],
-      mod: {SferaDoc.Application, []}
+      mod: {Docex.Application, []}
     ]
   end
 
@@ -86,7 +86,7 @@ defmodule SferaDoc.MixProject do
 
   defp docs do
     [
-      main: "SferaDoc",
+      main: "Docex",
       source_ref: "v#{@version}",
       source_url: @source_url
     ]

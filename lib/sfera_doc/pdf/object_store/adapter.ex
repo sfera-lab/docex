@@ -1,6 +1,6 @@
-defmodule SferaDoc.Pdf.ObjectStore.Adapter do
+defmodule Docex.Pdf.ObjectStore.Adapter do
   @moduledoc """
-  Behaviour that all SferaDoc PDF object-storage adapters must implement.
+  Behaviour that all Docex PDF object-storage adapters must implement.
 
   Object storage is the **durable source of truth** for rendered PDFs. Adapters
   persist PDF binaries keyed by `{name, version, assigns_hash}` so that identical
@@ -8,13 +8,13 @@ defmodule SferaDoc.Pdf.ObjectStore.Adapter do
 
   ## Implementing a Custom Adapter
 
-  1. `@behaviour SferaDoc.Pdf.ObjectStore.Adapter`
+  1. `@behaviour Docex.Pdf.ObjectStore.Adapter`
   2. Implement all callbacks
   3. Return `nil` from `worker_spec/0` if your adapter manages its own connections
      externally (e.g. HTTP-based S3/Azure clients)
   4. Configure the library to use your adapter:
 
-         config :sfera_doc, :pdf_object_store,
+         config :docex, :pdf_object_store,
            adapter: MyApp.CustomAdapter,
            my_option: "value"
   """

@@ -4,18 +4,18 @@ description: Replace the Liquid engine or PDF renderer with your own implementat
 order: 6
 ---
 
-SferaDoc's template engine and PDF engine are both pluggable via behaviour adapters.
+Docex's template engine and PDF engine are both pluggable via behaviour adapters.
 
 ---
 
 ## Custom Template Engine
 
-The default template engine uses [`solid`](https://hex.pm/packages/solid) (Liquid). Replace it by implementing `SferaDoc.TemplateEngine.Adapter`.
+The default template engine uses [`solid`](https://hex.pm/packages/solid) (Liquid). Replace it by implementing `Docex.TemplateEngine.Adapter`.
 
 ### Behaviour
 
 ```elixir
-defmodule SferaDoc.TemplateEngine.Adapter do
+defmodule Docex.TemplateEngine.Adapter do
   @callback parse(body :: String.t()) ::
               {:ok, parsed :: term()} | {:error, term()}
 
@@ -28,7 +28,7 @@ end
 
 ```elixir
 defmodule MyApp.EExEngine do
-  @behaviour SferaDoc.TemplateEngine.Adapter
+  @behaviour Docex.TemplateEngine.Adapter
 
   @impl true
   def parse(body) do
@@ -49,7 +49,7 @@ end
 Configure:
 
 ```elixir
-config :sfera_doc, :template_engine,
+config :docex, :template_engine,
   adapter: MyApp.EExEngine
 ```
 
@@ -57,12 +57,12 @@ config :sfera_doc, :template_engine,
 
 ## Custom PDF Engine
 
-The default PDF engine uses [`chromic_pdf`](https://hex.pm/packages/chromic_pdf). Replace it by implementing `SferaDoc.PdfEngine.Adapter`.
+The default PDF engine uses [`chromic_pdf`](https://hex.pm/packages/chromic_pdf). Replace it by implementing `Docex.PdfEngine.Adapter`.
 
 ### Behaviour
 
 ```elixir
-defmodule SferaDoc.PdfEngine.Adapter do
+defmodule Docex.PdfEngine.Adapter do
   @callback render(html :: String.t(), opts :: keyword()) ::
               {:ok, binary()} | {:error, term()}
 end
@@ -72,7 +72,7 @@ end
 
 ```elixir
 defmodule MyApp.WkHtmlToPdf do
-  @behaviour SferaDoc.PdfEngine.Adapter
+  @behaviour Docex.PdfEngine.Adapter
 
   @impl true
   def render(html, _opts) do
@@ -97,7 +97,7 @@ end
 Configure:
 
 ```elixir
-config :sfera_doc, :pdf_engine,
+config :docex, :pdf_engine,
   adapter: MyApp.WkHtmlToPdf
 ```
 

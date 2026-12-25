@@ -1,7 +1,7 @@
-defmodule SferaDoc.PdfEngine.ChromicPDFTest do
+defmodule Docex.PdfEngine.ChromicPDFTest do
   use ExUnit.Case, async: true
 
-  alias SferaDoc.PdfEngine.ChromicPDF
+  alias Docex.PdfEngine.ChromicPDF
 
   @html_content "<html><body><h1>Test PDF</h1></body></html>"
   @pdf_binary <<37, 80, 68, 70, 45, 49, 46, 52>> <> "test pdf content"
@@ -113,7 +113,7 @@ defmodule SferaDoc.PdfEngine.ChromicPDFTest do
         ChromicPDF.module_info(:attributes)
         |> Keyword.get(:behaviour, [])
 
-      assert SferaDoc.PdfEngine.Adapter in behaviours
+      assert Docex.PdfEngine.Adapter in behaviours
     end
 
     test "exports render/2 function" do

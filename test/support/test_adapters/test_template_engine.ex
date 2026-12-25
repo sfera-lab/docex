@@ -1,8 +1,8 @@
-defmodule SferaDoc.TestTemplateEngine do
+defmodule Docex.TestTemplateEngine do
   @moduledoc false
-  @behaviour SferaDoc.TemplateEngine.Adapter
+  @behaviour Docex.TemplateEngine.Adapter
 
-  alias SferaDoc.TestSupport
+  alias Docex.TestSupport
 
   @impl true
   def parse("PARSE_ERROR"), do: {:error, :bad_parse}

@@ -1,11 +1,11 @@
-defmodule SferaDoc.Store do
+defmodule Docex.Store do
   @moduledoc false
   # Internal store API. Delegates to the configured adapter and invalidates
   # the AST cache on any write operation.
-  # External code should use the SferaDoc facade, not this module directly.
+  # External code should use the Docex facade, not this module directly.
 
-  alias SferaDoc.{Config, Template}
-  alias SferaDoc.Cache.ParsedTemplate
+  alias Docex.{Config, Template}
+  alias Docex.Cache.ParsedTemplate
 
   def get(name), do: Config.store_adapter().get(name)
 

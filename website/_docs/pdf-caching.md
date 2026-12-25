@@ -4,11 +4,11 @@ description: Speed up repeated renders with a hot cache and persist PDFs to dura
 order: 5
 ---
 
-Generating a PDF involves a round-trip to a Chrome process and can take hundreds of milliseconds. SferaDoc provides two independent, opt-in caching layers.
+Generating a PDF involves a round-trip to a Chrome process and can take hundreds of milliseconds. Docex provides two independent, opt-in caching layers.
 
 ## Render Pipeline
 
-On each `SferaDoc.render/3` call:
+On each `Docex.render/3` call:
 
 1. **Hot cache** — check Redis/ETS for a cached PDF binary → return if found
 2. **Object store** — check durable storage (S3/Azure/FileSystem) → return if found (and backfill hot cache)
@@ -25,11 +25,11 @@ Ephemeral cache for fast repeated reads. Backed by Redis or ETS.
 ### Redis Hot Cache
 
 ```elixir
-config :sfera_doc, :pdf_hot_cache,
+config :docex, :pdf_hot_cache,
   adapter: :redis,
   ttl: 60   # seconds
 
-config :sfera_doc, :redis,
+config :docex, :redis,
   host: "localhost",
   port: 6379
 ```
@@ -37,7 +37,7 @@ config :sfera_doc, :redis,
 ### ETS Hot Cache
 
 ```elixir
-config :sfera_doc, :pdf_hot_cache,
+config :docex, :pdf_hot_cache,
   adapter: :ets,
   ttl: 60   # seconds
 ```
@@ -62,8 +62,8 @@ Requires `ex_aws` and `ex_aws_s3`:
 ```
 
 ```elixir
-config :sfera_doc, :pdf_object_store,
-  adapter: SferaDoc.PdfEngine.ObjectStore.S3,
+config :docex, :pdf_object_store,
+  adapter: Docex.PdfEngine.ObjectStore.S3,
   bucket: "my-pdf-bucket",
   prefix: "pdfs/"   # optional key prefix
 ```
@@ -79,8 +79,8 @@ Requires `azurex`:
 ```
 
 ```elixir
-config :sfera_doc, :pdf_object_store,
-  adapter: SferaDoc.PdfEngine.ObjectStore.Azure,
+config :docex, :pdf_object_store,
+  adapter: Docex.PdfEngine.ObjectStore.Azure,
   container: "pdfs"
 ```
 
@@ -89,18 +89,18 @@ config :sfera_doc, :pdf_object_store,
 No extra dependencies:
 
 ```elixir
-config :sfera_doc, :pdf_object_store,
-  adapter: SferaDoc.PdfEngine.ObjectStore.FileSystem,
+config :docex, :pdf_object_store,
+  adapter: Docex.PdfEngine.ObjectStore.FileSystem,
   path: "/var/app/pdfs"
 ```
 
 ### Custom Object Store Adapter
 
-Implement the `SferaDoc.PdfEngine.ObjectStore.Adapter` behaviour:
+Implement the `Docex.PdfEngine.ObjectStore.Adapter` behaviour:
 
 ```elixir
 defmodule MyApp.CustomObjectStore do
-  @behaviour SferaDoc.PdfEngine.ObjectStore.Adapter
+  @behaviour Docex.PdfEngine.ObjectStore.Adapter
 
   @impl true
   def get(key), do: ...       # {:ok, binary} | {:error, :not_found} | {:error, term}
@@ -117,12 +117,12 @@ end
 Hot cache and object store can be active simultaneously:
 
 ```elixir
-config :sfera_doc, :pdf_hot_cache,
+config :docex, :pdf_hot_cache,
   adapter: :redis,
   ttl: 300
 
-config :sfera_doc, :pdf_object_store,
-  adapter: SferaDoc.PdfEngine.ObjectStore.S3,
+config :docex, :pdf_object_store,
+  adapter: Docex.PdfEngine.ObjectStore.S3,
   bucket: "my-pdf-bucket"
 ```
 

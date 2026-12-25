@@ -1,6 +1,6 @@
-defmodule SferaDoc.PdfEngine.Adapter do
+defmodule Docex.PdfEngine.Adapter do
   @moduledoc """
-  Behaviour for PDF engines used by SferaDoc.
+  Behaviour for PDF engines used by Docex.
   """
 
   @type reason :: any()

@@ -1,12 +1,12 @@
-defmodule SferaDoc.TestStoreTest do
+defmodule Docex.TestStoreTest do
   use ExUnit.Case, async: false
 
-  alias SferaDoc.{Template, TestStore}
+  alias Docex.{Template, TestStore}
 
   describe "reset/0" do
     test "handles non-existent table" do
       # Ensure table doesn't exist
-      table = :sfera_doc_test_store
+      table = :docex_test_store
 
       if :ets.whereis(table) != :undefined do
         :ets.delete(table)
@@ -23,7 +23,7 @@ defmodule SferaDoc.TestStoreTest do
 
       # Reset should delete everything
       assert :ok = TestStore.reset()
-      table = :sfera_doc_test_store
+      table = :docex_test_store
       assert :ets.whereis(table) == :undefined
     end
   end
@@ -135,7 +135,7 @@ defmodule SferaDoc.TestStoreTest do
     end
 
     test "creates table if it doesn't exist" do
-      table = :sfera_doc_test_store
+      table = :docex_test_store
 
       if :ets.whereis(table) != :undefined do
         :ets.delete(table)

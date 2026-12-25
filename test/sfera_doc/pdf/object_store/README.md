@@ -67,7 +67,7 @@ Make sure Azurite is started and listening on port 10000.
 If tests fail with connection errors, ensure:
 1. Docker is running
 2. Port 10000 is not in use by another service
-3. Azurite container is healthy: `docker logs sfera_doc_azurite`
+3. Azurite container is healthy: `docker logs docex_azurite`
 
 ### Browse stored blobs
 

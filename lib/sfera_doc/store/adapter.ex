@@ -1,6 +1,6 @@
-defmodule SferaDoc.Store.Adapter do
+defmodule Docex.Store.Adapter do
   @moduledoc """
-  Behaviour that all SferaDoc storage backends must implement.
+  Behaviour that all Docex storage backends must implement.
 
   Templates are identified by their `name` (a human-readable string). Each name
   can have multiple numbered versions; at most one version per name is active at
@@ -8,16 +8,16 @@ defmodule SferaDoc.Store.Adapter do
 
   ## Implementing a Custom Adapter
 
-  1. `use` or `@behaviour SferaDoc.Store.Adapter`
+  1. `use` or `@behaviour Docex.Store.Adapter`
   2. Implement all callbacks
   3. Return `nil` from `worker_spec/0` if your adapter uses an externally
      supervised process (e.g. an Ecto Repo managed by the host application)
   4. Configure the library to use your adapter:
 
-         config :sfera_doc, :store, adapter: MyApp.CustomAdapter
+         config :docex, :store, adapter: MyApp.CustomAdapter
   """
 
-  alias SferaDoc.Template
+  alias Docex.Template
 
   @type name :: String.t()
   @type version :: pos_integer()

@@ -1,4 +1,4 @@
-defmodule SferaDoc.Pdf.ObjectStore.Azure do
+defmodule Docex.Pdf.ObjectStore.Azure do
   @moduledoc """
   Azure Blob Storage PDF object store.
 
@@ -6,10 +6,10 @@ defmodule SferaDoc.Pdf.ObjectStore.Azure do
 
   ## Configuration
 
-      config :sfera_doc, :pdf_object_store,
-        adapter: SferaDoc.Pdf.ObjectStore.Azure,
+      config :docex, :pdf_object_store,
+        adapter: Docex.Pdf.ObjectStore.Azure,
         container: "my-pdfs",
-        prefix: "sfera_doc/"   # optional, default ""
+        prefix: "docex/"   # optional, default ""
 
   Credentials must be configured via the `azurex` global configuration:
 
@@ -29,7 +29,7 @@ defmodule SferaDoc.Pdf.ObjectStore.Azure do
       {prefix}{name}/{version}/{assigns_hash}.pdf
   """
 
-  @behaviour SferaDoc.Pdf.ObjectStore.Adapter
+  @behaviour Docex.Pdf.ObjectStore.Adapter
 
   require Logger
 
@@ -39,7 +39,7 @@ defmodule SferaDoc.Pdf.ObjectStore.Azure do
   @impl true
   def get(name, version, hash) do
     ensure_deps!()
-    opts = Application.get_env(:sfera_doc, :pdf_object_store, [])
+    opts = Application.get_env(:docex, :pdf_object_store, [])
     blob = blob_name(name, version, hash, opts)
     container = Keyword.fetch!(opts, :container)
 
@@ -51,9 +51,7 @@ defmodule SferaDoc.Pdf.ObjectStore.Azure do
         :miss
 
       {:error, reason} ->
-        Logger.warning(
-          "SferaDoc.Pdf.ObjectStore.Azure: get failed (#{inspect(reason)}) for #{blob}"
-        )
+        Logger.warning("Docex.Pdf.ObjectStore.Azure: get failed (#{inspect(reason)}) for #{blob}")
 
         :miss
     end
@@ -62,7 +60,7 @@ defmodule SferaDoc.Pdf.ObjectStore.Azure do
   @impl true
   def put(name, version, hash, binary) do
     ensure_deps!()
-    opts = Application.get_env(:sfera_doc, :pdf_object_store, [])
+    opts = Application.get_env(:docex, :pdf_object_store, [])
     blob = blob_name(name, version, hash, opts)
     container = Keyword.fetch!(opts, :container)
 
@@ -71,9 +69,7 @@ defmodule SferaDoc.Pdf.ObjectStore.Azure do
         :ok
 
       {:error, reason} ->
-        Logger.warning(
-          "SferaDoc.Pdf.ObjectStore.Azure: put failed (#{inspect(reason)}) for #{blob}"
-        )
+        Logger.warning("Docex.Pdf.ObjectStore.Azure: put failed (#{inspect(reason)}) for #{blob}")
 
         {:error, reason}
     end
@@ -91,7 +87,7 @@ defmodule SferaDoc.Pdf.ObjectStore.Azure do
   defp ensure_deps! do
     unless Code.ensure_loaded?(Azurex.Blob) do
       raise """
-      SferaDoc.Pdf.ObjectStore.Azure requires the :azurex dependency.
+      Docex.Pdf.ObjectStore.Azure requires the :azurex dependency.
       Add to your mix.exs:
 
           {:azurex, "~> 1.1"}

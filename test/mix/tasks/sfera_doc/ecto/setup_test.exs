@@ -1,15 +1,15 @@
-defmodule Mix.Tasks.SferaDoc.Ecto.SetupTest do
+defmodule Mix.Tasks.Docex.Ecto.SetupTest do
   use ExUnit.Case, async: false
 
   import ExUnit.CaptureIO
 
-  alias Mix.Tasks.SferaDoc.Ecto.Setup
+  alias Mix.Tasks.Docex.Ecto.Setup
 
   @temp_dir "tmp/test_migrations"
 
   setup do
     # Store original config
-    original_store = Application.get_env(:sfera_doc, :store)
+    original_store = Application.get_env(:docex, :store)
 
     # Clean up and recreate temp directory
     File.rm_rf!(@temp_dir)
@@ -21,9 +21,9 @@ defmodule Mix.Tasks.SferaDoc.Ecto.SetupTest do
 
       # Restore config
       if original_store do
-        Application.put_env(:sfera_doc, :store, original_store)
+        Application.put_env(:docex, :store, original_store)
       else
-        Application.delete_env(:sfera_doc, :store)
+        Application.delete_env(:docex, :store)
       end
     end)
 
@@ -33,9 +33,9 @@ defmodule Mix.Tasks.SferaDoc.Ecto.SetupTest do
   describe "run/1" do
     test "creates migration file with correct timestamp format" do
       # Configure a test repo
-      Application.put_env(:sfera_doc, :store,
-        adapter: SferaDoc.Store.Ecto,
-        repo: SferaDoc.TestRepo
+      Application.put_env(:docex, :store,
+        adapter: Docex.Store.Ecto,
+        repo: Docex.TestRepo
       )
 
       # Run task and capture output
@@ -49,7 +49,7 @@ defmodule Mix.Tasks.SferaDoc.Ecto.SetupTest do
 
       # Check that migration was created
       assert output =~ "Creating priv/test_repo/migrations/"
-      assert output =~ "_create_sfera_doc_templates.exs"
+      assert output =~ "_create_docex_templates.exs"
       assert output =~ "Run `mix ecto.migrate` to apply the migration"
 
       # Verify file exists
@@ -57,13 +57,13 @@ defmodule Mix.Tasks.SferaDoc.Ecto.SetupTest do
       assert File.exists?(migrations_dir)
 
       [migration_file] = File.ls!(migrations_dir)
-      assert migration_file =~ ~r/^\d{14}_create_sfera_doc_templates\.exs$/
+      assert migration_file =~ ~r/^\d{14}_create_docex_templates\.exs$/
     end
 
     test "generates correct migration content" do
-      Application.put_env(:sfera_doc, :store,
-        adapter: SferaDoc.Store.Ecto,
-        repo: SferaDoc.TestRepo
+      Application.put_env(:docex, :store,
+        adapter: Docex.Store.Ecto,
+        repo: Docex.TestRepo
       )
 
       capture_io(fn ->
@@ -79,15 +79,15 @@ defmodule Mix.Tasks.SferaDoc.Ecto.SetupTest do
       content = File.read!(filepath)
 
       # Verify content
-      assert content =~ "defmodule SferaDoc.TestRepo.Migrations.CreateSferaDocTemplates do"
-      assert content =~ "use SferaDoc.Store.Ecto.Migration"
+      assert content =~ "defmodule Docex.TestRepo.Migrations.CreateDocexTemplates do"
+      assert content =~ "use Docex.Store.Ecto.Migration"
       assert content =~ "end"
     end
 
     test "creates migrations directory if it doesn't exist" do
-      Application.put_env(:sfera_doc, :store,
-        adapter: SferaDoc.Store.Ecto,
-        repo: SferaDoc.TestRepo
+      Application.put_env(:docex, :store,
+        adapter: Docex.Store.Ecto,
+        repo: Docex.TestRepo
       )
 
       migrations_dir = Path.join([@temp_dir, "priv", "test_repo", "migrations"])
@@ -108,8 +108,8 @@ defmodule Mix.Tasks.SferaDoc.Ecto.SetupTest do
         def __adapter__, do: Ecto.Adapters.Postgres
       end
 
-      Application.put_env(:sfera_doc, :store,
-        adapter: SferaDoc.Store.Ecto,
+      Application.put_env(:docex, :store,
+        adapter: Docex.Store.Ecto,
         repo: MyApp.CustomRepo
       )
 
@@ -125,9 +125,9 @@ defmodule Mix.Tasks.SferaDoc.Ecto.SetupTest do
     end
 
     test "generates unique timestamps for multiple runs" do
-      Application.put_env(:sfera_doc, :store,
-        adapter: SferaDoc.Store.Ecto,
-        repo: SferaDoc.TestRepo
+      Application.put_env(:docex, :store,
+        adapter: Docex.Store.Ecto,
+        repo: Docex.TestRepo
       )
 
       # Run twice
@@ -150,7 +150,7 @@ defmodule Mix.Tasks.SferaDoc.Ecto.SetupTest do
     end
 
     test "raises error when no repo is configured" do
-      Application.delete_env(:sfera_doc, :store)
+      Application.delete_env(:docex, :store)
 
       assert_raise Mix.Error, ~r/no Ecto repo configured/, fn ->
         capture_io(fn ->
@@ -162,7 +162,7 @@ defmodule Mix.Tasks.SferaDoc.Ecto.SetupTest do
     end
 
     test "raises error when repo config is invalid" do
-      Application.put_env(:sfera_doc, :store, adapter: SferaDoc.Store.ETS)
+      Application.put_env(:docex, :store, adapter: Docex.Store.ETS)
 
       assert_raise Mix.Error, ~r/no Ecto repo configured/, fn ->
         capture_io(fn ->
@@ -176,9 +176,9 @@ defmodule Mix.Tasks.SferaDoc.Ecto.SetupTest do
 
   describe "timestamp format" do
     test "generates valid timestamp in YYYYMMDDHHMMss format" do
-      Application.put_env(:sfera_doc, :store,
-        adapter: SferaDoc.Store.Ecto,
-        repo: SferaDoc.TestRepo
+      Application.put_env(:docex, :store,
+        adapter: Docex.Store.Ecto,
+        repo: Docex.TestRepo
       )
 
       capture_io(fn ->

@@ -1,6 +1,6 @@
-defmodule SferaDoc.TemplateEngine.Adapter do
+defmodule Docex.TemplateEngine.Adapter do
   @moduledoc """
-  Behaviour for template engines used by SferaDoc.
+  Behaviour for template engines used by Docex.
 
   Implementations are responsible for parsing template source and rendering it
   into HTML.

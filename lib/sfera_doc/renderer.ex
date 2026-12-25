@@ -1,12 +1,12 @@
-defmodule SferaDoc.Renderer do
+defmodule Docex.Renderer do
   @moduledoc false
   # Orchestrates the full rendering pipeline:
   #   fetch → validate vars → hot cache? → object store? → parse → render HTML → render PDF → store
 
-  alias SferaDoc.{Store, Template}
-  alias SferaDoc.Cache.ParsedTemplate
-  alias SferaDoc.Pdf.{HotCache, ObjectStore}
-  alias SferaDoc.{PdfEngine, TemplateEngine}
+  alias Docex.{Store, Template}
+  alias Docex.Cache.ParsedTemplate
+  alias Docex.Pdf.{HotCache, ObjectStore}
+  alias Docex.{PdfEngine, TemplateEngine}
 
   @doc """
   Renders a template to a PDF binary.
@@ -22,20 +22,20 @@ defmodule SferaDoc.Renderer do
     start = System.monotonic_time()
     meta = %{template_name: name}
 
-    :telemetry.execute([:sfera_doc, :render, :start], %{system_time: System.system_time()}, meta)
+    :telemetry.execute([:docex, :render, :start], %{system_time: System.system_time()}, meta)
 
     result = do_render(name, assigns, opts)
 
     case result do
       {:ok, _pdf} ->
         duration = System.monotonic_time() - start
-        :telemetry.execute([:sfera_doc, :render, :stop], %{duration: duration}, meta)
+        :telemetry.execute([:docex, :render, :stop], %{duration: duration}, meta)
 
       {:error, reason} ->
         duration = System.monotonic_time() - start
 
         :telemetry.execute(
-          [:sfera_doc, :render, :exception],
+          [:docex, :render, :exception],
           %{duration: duration},
           Map.put(meta, :error, reason)
         )

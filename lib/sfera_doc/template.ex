@@ -1,4 +1,4 @@
-defmodule SferaDoc.Template do
+defmodule Docex.Template do
   @moduledoc """
   The domain struct representing a versioned Liquid template.
 
@@ -60,11 +60,11 @@ defmodule SferaDoc.Template do
 
   ## Examples
 
-      iex> t = %SferaDoc.Template{name: "t", body: "x", variables_schema: %{"required" => ["name"]}}
-      iex> SferaDoc.Template.validate_variables(t, %{"name" => "Alice"})
+      iex> t = %Docex.Template{name: "t", body: "x", variables_schema: %{"required" => ["name"]}}
+      iex> Docex.Template.validate_variables(t, %{"name" => "Alice"})
       :ok
 
-      iex> SferaDoc.Template.validate_variables(t, %{})
+      iex> Docex.Template.validate_variables(t, %{})
       {:error, {:missing_variables, ["name"]}}
   """
   @spec validate_variables(t(), term()) ::

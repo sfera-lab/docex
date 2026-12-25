@@ -1,8 +1,8 @@
-defmodule SferaDoc.TestPdfEngine do
+defmodule Docex.TestPdfEngine do
   @moduledoc false
-  @behaviour SferaDoc.PdfEngine.Adapter
+  @behaviour Docex.PdfEngine.Adapter
 
-  alias SferaDoc.TestSupport
+  alias Docex.TestSupport
 
   @impl true
   def render(html, opts) do

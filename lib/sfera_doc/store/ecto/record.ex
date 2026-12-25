@@ -1,9 +1,9 @@
 cond do
   Code.ensure_loaded?(Ecto.Adapters.SQL) ->
-    defmodule SferaDoc.Store.Ecto.Record do
+    defmodule Docex.Store.Ecto.Record do
       @moduledoc false
       # Internal Ecto schema for the sfera_doc_templates table.
-      # External code should work with SferaDoc.Template structs, not this module.
+      # External code should work with Docex.Template structs, not this module.
       use Ecto.Schema
       import Ecto.Changeset
       import Ecto.Query
@@ -12,7 +12,7 @@ cond do
       @foreign_key_type :binary_id
 
       # Table name is resolved at compile time so the schema macro can embed it.
-      @table_name SferaDoc.Config.ecto_table_name()
+      @table_name Docex.Config.ecto_table_name()
 
       schema @table_name do
         field(:name, :string)
@@ -86,9 +86,9 @@ cond do
       # Conversion
       # ---------------------------------------------------------------------------
 
-      @doc "Converts an Ecto record to a `SferaDoc.Template` struct."
+      @doc "Converts an Ecto record to a `Docex.Template` struct."
       def to_template(%__MODULE__{} = r) do
-        %SferaDoc.Template{
+        %Docex.Template{
           id: r.id,
           name: r.name,
           body: r.body,

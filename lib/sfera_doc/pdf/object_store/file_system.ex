@@ -1,4 +1,4 @@
-defmodule SferaDoc.Pdf.ObjectStore.FileSystem do
+defmodule Docex.Pdf.ObjectStore.FileSystem do
   @moduledoc """
   File-system backed PDF object storage.
 
@@ -10,15 +10,15 @@ defmodule SferaDoc.Pdf.ObjectStore.FileSystem do
 
   ## Configuration
 
-      config :sfera_doc, :pdf_object_store,
-        adapter: SferaDoc.Pdf.ObjectStore.FileSystem,
+      config :docex, :pdf_object_store,
+        adapter: Docex.Pdf.ObjectStore.FileSystem,
         path: "/var/data/pdfs",
         prefix: ""          # optional, default ""
 
   The `path` directory will be created automatically on first write.
   """
 
-  @behaviour SferaDoc.Pdf.ObjectStore.Adapter
+  @behaviour Docex.Pdf.ObjectStore.Adapter
 
   require Logger
 
@@ -38,7 +38,7 @@ defmodule SferaDoc.Pdf.ObjectStore.FileSystem do
 
       {:error, reason} ->
         Logger.warning(
-          "SferaDoc.Pdf.ObjectStore.FileSystem: read failed (#{inspect(reason)}) for #{path}"
+          "Docex.Pdf.ObjectStore.FileSystem: read failed (#{inspect(reason)}) for #{path}"
         )
 
         :miss
@@ -56,7 +56,7 @@ defmodule SferaDoc.Pdf.ObjectStore.FileSystem do
     else
       {:error, reason} ->
         Logger.warning(
-          "SferaDoc.Pdf.ObjectStore.FileSystem: write failed (#{inspect(reason)}) for #{path}"
+          "Docex.Pdf.ObjectStore.FileSystem: write failed (#{inspect(reason)}) for #{path}"
         )
 
         {:error, reason}
@@ -68,7 +68,7 @@ defmodule SferaDoc.Pdf.ObjectStore.FileSystem do
   # ---------------------------------------------------------------------------
 
   defp file_path(name, version, hash) do
-    opts = Application.get_env(:sfera_doc, :pdf_object_store, [])
+    opts = Application.get_env(:docex, :pdf_object_store, [])
     base = Keyword.fetch!(opts, :path)
     prefix = Keyword.get(opts, :prefix, "")
     Path.join([base, "#{prefix}#{name}", to_string(version), "#{hash}.pdf"])

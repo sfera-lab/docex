@@ -1,16 +1,16 @@
 cond do
   Code.ensure_loaded?(Ecto.Migration) ->
-    defmodule SferaDoc.Store.Ecto.Migration do
+    defmodule Docex.Store.Ecto.Migration do
       @moduledoc """
       Convenience module for creating the `sfera_doc_templates` migration.
 
       In the host application, create a migration file:
 
-          defmodule MyApp.Repo.Migrations.CreateSferaDocTemplates do
-            use SferaDoc.Store.Ecto.Migration
+          defmodule MyApp.Repo.Migrations.CreateDocexTemplates do
+            use Docex.Store.Ecto.Migration
           end
 
-      Or run `mix sfera_doc.ecto.setup` to generate it automatically.
+      Or run `mix docex.ecto.setup` to generate it automatically.
 
       ## Options
 
@@ -20,8 +20,8 @@ cond do
 
       ## Example (SQLite / MySQL)
 
-          defmodule MyApp.Repo.Migrations.CreateSferaDocTemplates do
-            use SferaDoc.Store.Ecto.Migration, adapter: :sqlite
+          defmodule MyApp.Repo.Migrations.CreateDocexTemplates do
+            use Docex.Store.Ecto.Migration, adapter: :sqlite
           end
 
       For full control (e.g. custom columns or indexes), copy the expanded
@@ -30,7 +30,7 @@ cond do
       """
 
       defmacro __using__(opts \\ []) do
-        table_name = SferaDoc.Config.ecto_table_name()
+        table_name = Docex.Config.ecto_table_name()
         adapter = Keyword.get(opts, :adapter, :postgres)
         postgres? = adapter == :postgres
 

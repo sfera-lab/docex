@@ -1,4 +1,4 @@
-defmodule SferaDoc.Supervisor do
+defmodule Docex.Supervisor do
   @moduledoc false
   use Supervisor
 
@@ -10,10 +10,10 @@ defmodule SferaDoc.Supervisor do
   def init(_opts) do
     children =
       [
-        SferaDoc.Cache.ParsedTemplate.worker_spec(),
+        Docex.Cache.ParsedTemplate.worker_spec(),
         store_worker_spec(),
-        SferaDoc.Pdf.HotCache.worker_spec(),
-        SferaDoc.Pdf.ObjectStore.worker_spec(),
+        Docex.Pdf.HotCache.worker_spec(),
+        Docex.Pdf.ObjectStore.worker_spec(),
         chromic_pdf_spec()
       ]
       |> Enum.reject(&is_nil/1)
@@ -22,7 +22,7 @@ defmodule SferaDoc.Supervisor do
   end
 
   defp store_worker_spec do
-    case Application.get_env(:sfera_doc, :store, [])[:adapter] do
+    case Application.get_env(:docex, :store, [])[:adapter] do
       nil ->
         nil
 
@@ -32,10 +32,10 @@ defmodule SferaDoc.Supervisor do
         rescue
           UndefinedFunctionError ->
             raise """
-            SferaDoc: the configured store adapter module is not available.
+            Docex: the configured store adapter module is not available.
             Make sure the adapter module exists and its dependencies are included:
 
-                config :sfera_doc, :store, adapter: SferaDoc.Store.ETS   # or Ecto / Redis
+                config :docex, :store, adapter: Docex.Store.ETS   # or Ecto / Redis
             """
         end
     end
@@ -43,14 +43,14 @@ defmodule SferaDoc.Supervisor do
 
   defp chromic_pdf_spec do
     cond do
-      SferaDoc.Config.pdf_engine_adapter() != SferaDoc.PdfEngine.ChromicPDF ->
+      Docex.Config.pdf_engine_adapter() != Docex.PdfEngine.ChromicPDF ->
         nil
 
-      Keyword.get(SferaDoc.Config.chromic_pdf_opts(), :disabled, false) ->
+      Keyword.get(Docex.Config.chromic_pdf_opts(), :disabled, false) ->
         nil
 
       true ->
-        opts = SferaDoc.Config.chromic_pdf_opts()
+        opts = Docex.Config.chromic_pdf_opts()
         {ChromicPDF, Keyword.delete(opts, :disabled)}
     end
   end

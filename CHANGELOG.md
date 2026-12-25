@@ -1,4 +1,14 @@
 # Changelog
+## [Unreleased]
+
+### Changed
+- **Breaking:** Renamed the library from `sfera_doc` to `docex`. To upgrade:
+  - Replace the `:sfera_doc` dependency and every `config :sfera_doc` with `:docex`; settings left under the old key are ignored
+  - Replace `SferaDoc` modules with `Docex`, including `use SferaDoc.Store.Ecto.Migration` in existing migrations
+  - Attach telemetry handlers to `[:docex, :render, ...]`
+  - Run `mix docex.ecto.setup` instead of `mix sfera_doc.ecto.setup`
+- The default Ecto table (`sfera_doc_templates`) and the Redis template keys (`sfera_doc:*`) keep their names, so stored templates need no migration
+
 ## [0.1.0] 2026-03-15
 
 ### Changed
