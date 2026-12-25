@@ -1,11 +1,11 @@
 
-case Application.get_env(:sfera_doc, :store, [])[:adapter] do
-  SferaDoc.Store.Ecto ->
-    defmodule SferaDoc.Dev.Repo do
+case Application.get_env(:docex, :store, [])[:adapter] do
+  Docex.Store.Ecto ->
+    defmodule Docex.Dev.Repo do
       @moduledoc false
 
       use Ecto.Repo,
-        otp_app: :sfera_doc,
+        otp_app: :docex,
         adapter: Ecto.Adapters.Postgres
     end
 

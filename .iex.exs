@@ -7,7 +7,7 @@ cond do
 
   persistence == "ecto" ->
     IO.puts("Using Ecto store adapter")
-    SferaDoc.Dev.Repo.start_link()
+    Docex.Dev.Repo.start_link()
 
   true ->
     IO.puts("storage adapter not set")

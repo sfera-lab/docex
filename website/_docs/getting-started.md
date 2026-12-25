@@ -1,6 +1,6 @@
 ---
 title: Getting Started
-description: Install SferaDoc, configure a storage backend, and generate your first PDF.
+description: Install Docex, configure a storage backend, and generate your first PDF.
 order: 1
 ---
 
@@ -12,12 +12,12 @@ order: 1
 
 ## Installation
 
-Add `:sfera_doc` and the optional dependencies you need to `mix.exs`:
+Add `:docex` and the optional dependencies you need to `mix.exs`:
 
 ```elixir
 def deps do
   [
-    {:sfera_doc, "~> 0.1"},
+    {:docex, "~> 0.1"},
 
     # Storage — pick one or more
     {:ecto_sql, "~> 3.10"},      # PostgreSQL / SQLite
@@ -41,8 +41,8 @@ mix deps.get
 Configure the store adapter in `config/config.exs` (or your environment file):
 
 ```elixir
-config :sfera_doc, :store,
-  adapter: SferaDoc.Store.Ecto,
+config :docex, :store,
+  adapter: Docex.Store.Ecto,
   repo: MyApp.Repo
 ```
 
@@ -51,8 +51,8 @@ config :sfera_doc, :store,
 Use the built-in migration module to create the templates table:
 
 ```elixir
-defmodule MyApp.Repo.Migrations.CreateSferaDocTemplates do
-  use SferaDoc.Store.Ecto.Migration
+defmodule MyApp.Repo.Migrations.CreateDocexTemplates do
+  use Docex.Store.Ecto.Migration
 end
 ```
 
@@ -64,7 +64,7 @@ mix ecto.migrate
 
 ## Supervision
 
-Add SferaDoc to your application's supervision tree:
+Add Docex to your application's supervision tree:
 
 ```elixir
 defmodule MyApp.Application do
@@ -73,7 +73,7 @@ defmodule MyApp.Application do
   def start(_type, _args) do
     children = [
       MyApp.Repo,
-      SferaDoc.Supervisor,
+      Docex.Supervisor,
       # ...
     ]
 
@@ -86,7 +86,7 @@ end
 
 ```elixir
 # 1. Create a template
-{:ok, _} = SferaDoc.create_template(
+{:ok, _} = Docex.create_template(
   "invoice",
   "<h1>Invoice for {{ customer_name }}</h1><p>Amount: {{ amount }}</p>",
   variables_schema: %{
@@ -95,7 +95,7 @@ end
 )
 
 # 2. Render to PDF
-{:ok, pdf} = SferaDoc.render("invoice", %{
+{:ok, pdf} = Docex.render("invoice", %{
   "customer_name" => "Acme Corp",
   "amount" => "$1,200.00"
 })

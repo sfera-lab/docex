@@ -1,10 +1,10 @@
 ---
 title: Store Adapters
-description: Choose and configure where SferaDoc stores your Liquid templates.
+description: Choose and configure where Docex stores your Liquid templates.
 order: 3
 ---
 
-SferaDoc stores templates through an adapter behaviour. Three adapters are included.
+Docex stores templates through an adapter behaviour. Three adapters are included.
 
 ## Ecto (recommended for production)
 
@@ -22,16 +22,16 @@ Add dependencies:
 Configure:
 
 ```elixir
-config :sfera_doc, :store,
-  adapter: SferaDoc.Store.Ecto,
+config :docex, :store,
+  adapter: Docex.Store.Ecto,
   repo: MyApp.Repo
 ```
 
 Create the migration:
 
 ```elixir
-defmodule MyApp.Repo.Migrations.CreateSferaDocTemplates do
-  use SferaDoc.Store.Ecto.Migration
+defmodule MyApp.Repo.Migrations.CreateDocexTemplates do
+  use Docex.Store.Ecto.Migration
 end
 ```
 
@@ -45,7 +45,7 @@ The table name defaults to `"sfera_doc_templates"`. Override it at compile time:
 
 ```elixir
 # config/config.exs  (before compilation)
-config :sfera_doc, :store, table_name: "pdf_templates"
+config :docex, :store, table_name: "pdf_templates"
 ```
 
 This is a **compile-time** option and must be set before the application is compiled.
@@ -63,14 +63,14 @@ Best for development and testing.
 No extra dependencies. Configure:
 
 ```elixir
-config :sfera_doc, :store,
-  adapter: SferaDoc.Store.ETS
+config :docex, :store,
+  adapter: Docex.Store.ETS
 ```
 
 ### Resetting in Tests
 
 ```elixir
-SferaDoc.Store.ETS.reset()
+Docex.Store.ETS.reset()
 ```
 
 This goes through the GenServer that owns the `:protected` ETS table, so it is safe to call from test processes.
@@ -92,10 +92,10 @@ Add dependency:
 Configure:
 
 ```elixir
-config :sfera_doc, :store,
-  adapter: SferaDoc.Store.Redis
+config :docex, :store,
+  adapter: Docex.Store.Redis
 
-config :sfera_doc, :redis,
+config :docex, :redis,
   host: "localhost",
   port: 6379
 ```
@@ -104,11 +104,11 @@ config :sfera_doc, :redis,
 
 ## Custom Adapter
 
-Implement the `SferaDoc.Store.Adapter` behaviour to use any other storage system:
+Implement the `Docex.Store.Adapter` behaviour to use any other storage system:
 
 ```elixir
 defmodule MyApp.CustomStore do
-  @behaviour SferaDoc.Store.Adapter
+  @behaviour Docex.Store.Adapter
 
   @impl true
   def put(template), do: ...
@@ -136,6 +136,6 @@ end
 Then configure:
 
 ```elixir
-config :sfera_doc, :store,
+config :docex, :store,
   adapter: MyApp.CustomStore
 ```

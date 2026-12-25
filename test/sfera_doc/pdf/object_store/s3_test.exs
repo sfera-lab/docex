@@ -1,14 +1,14 @@
-defmodule SferaDoc.Pdf.ObjectStore.S3Test do
+defmodule Docex.Pdf.ObjectStore.S3Test do
   use ExUnit.Case, async: false
 
   @moduletag :s3
 
-  alias SferaDoc.Pdf.ObjectStore.S3
+  alias Docex.Pdf.ObjectStore.S3
 
   # s3ninja accepts any credentials
   @access_key_id "AKIAIOSFODNN7EXAMPLE"
   @secret_access_key "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
-  @bucket "test-sfera-doc"
+  @bucket "test-docex"
   @region "us-east-1"
 
   setup_all do
@@ -39,7 +39,7 @@ defmodule SferaDoc.Pdf.ObjectStore.S3Test do
     )
 
     # Configure S3 adapter
-    Application.put_env(:sfera_doc, :pdf_object_store,
+    Application.put_env(:docex, :pdf_object_store,
       adapter: S3,
       bucket: @bucket,
       prefix: "test/",

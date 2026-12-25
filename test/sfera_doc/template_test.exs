@@ -1,7 +1,7 @@
-defmodule SferaDoc.TemplateTest do
+defmodule Docex.TemplateTest do
   use ExUnit.Case, async: true
 
-  alias SferaDoc.Template
+  alias Docex.Template
 
   describe "validate_variables/2" do
     test "returns :ok when no variables_schema is set" do

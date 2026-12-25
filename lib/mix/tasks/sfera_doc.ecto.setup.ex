@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.SferaDoc.Ecto.Setup do
+defmodule Mix.Tasks.Docex.Ecto.Setup do
   @shortdoc "Generates a migration for the sfera_doc_templates table"
 
   @moduledoc """
@@ -9,11 +9,11 @@ defmodule Mix.Tasks.SferaDoc.Ecto.Setup do
 
   ## Usage
 
-      mix sfera_doc.ecto.setup
+      mix docex.ecto.setup
 
   ## Example Output
 
-      Creating priv/repo/migrations/20240101120000_create_sfera_doc_templates.exs
+      Creating priv/repo/migrations/20240101120000_create_docex_templates.exs
   """
 
   use Mix.Task
@@ -24,13 +24,13 @@ defmodule Mix.Tasks.SferaDoc.Ecto.Setup do
 
     repo =
       try do
-        SferaDoc.Config.ecto_repo()
+        Docex.Config.ecto_repo()
       rescue
         _ ->
           Mix.raise(
-            "SferaDoc: no Ecto repo configured. Add to your config:\n\n" <>
-              "    config :sfera_doc, :store,\n" <>
-              "      adapter: SferaDoc.Store.Ecto,\n" <>
+            "Docex: no Ecto repo configured. Add to your config:\n\n" <>
+              "    config :docex, :store,\n" <>
+              "      adapter: Docex.Store.Ecto,\n" <>
               "      repo: MyApp.Repo\n"
           )
       end
@@ -38,14 +38,14 @@ defmodule Mix.Tasks.SferaDoc.Ecto.Setup do
     timestamp = Calendar.strftime(DateTime.utc_now(), "%Y%m%d%H%M%S")
     repo_path = repo |> Module.split() |> List.last() |> Macro.underscore()
     migrations_path = Path.join(["priv", repo_path, "migrations"])
-    filename = "#{timestamp}_create_sfera_doc_templates.exs"
+    filename = "#{timestamp}_create_docex_templates.exs"
     filepath = Path.join(migrations_path, filename)
 
     repo_name = repo |> Module.split() |> Enum.join(".")
 
     content = """
-    defmodule #{repo_name}.Migrations.CreateSferaDocTemplates do
-      use SferaDoc.Store.Ecto.Migration
+    defmodule #{repo_name}.Migrations.CreateDocexTemplates do
+      use Docex.Store.Ecto.Migration
     end
     """
 

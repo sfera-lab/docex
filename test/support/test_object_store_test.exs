@@ -1,12 +1,12 @@
-defmodule SferaDoc.TestObjectStoreTest do
+defmodule Docex.TestObjectStoreTest do
   use ExUnit.Case, async: false
 
-  alias SferaDoc.TestObjectStore
+  alias Docex.TestObjectStore
 
   describe "reset/0" do
     test "handles non-existent table" do
       # Ensure table doesn't exist
-      table = :sfera_doc_test_object_store
+      table = :docex_test_object_store
 
       if :ets.whereis(table) != :undefined do
         :ets.delete(table)
@@ -22,7 +22,7 @@ defmodule SferaDoc.TestObjectStoreTest do
 
       # Reset should delete the table
       assert :ok = TestObjectStore.reset()
-      table = :sfera_doc_test_object_store
+      table = :docex_test_object_store
       assert :ets.whereis(table) == :undefined
     end
   end
@@ -49,9 +49,9 @@ defmodule SferaDoc.TestObjectStoreTest do
     end
 
     test "increments counter" do
-      SferaDoc.TestSupport.reset_counters()
+      Docex.TestSupport.reset_counters()
       TestObjectStore.get("test", 1, "hash")
-      assert SferaDoc.TestSupport.get_counter(:object_store_get) == 1
+      assert Docex.TestSupport.get_counter(:object_store_get) == 1
     end
   end
 
@@ -73,13 +73,13 @@ defmodule SferaDoc.TestObjectStoreTest do
     end
 
     test "increments counter" do
-      SferaDoc.TestSupport.reset_counters()
+      Docex.TestSupport.reset_counters()
       TestObjectStore.put("test", 1, "hash", "data")
-      assert SferaDoc.TestSupport.get_counter(:object_store_put) == 1
+      assert Docex.TestSupport.get_counter(:object_store_put) == 1
     end
 
     test "creates table if it doesn't exist" do
-      table = :sfera_doc_test_object_store
+      table = :docex_test_object_store
 
       if :ets.whereis(table) != :undefined do
         :ets.delete(table)

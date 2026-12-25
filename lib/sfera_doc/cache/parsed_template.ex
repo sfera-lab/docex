@@ -1,4 +1,4 @@
-defmodule SferaDoc.Cache.ParsedTemplate do
+defmodule Docex.Cache.ParsedTemplate do
   @moduledoc """
   Internal ETS-backed cache for parsed Solid template ASTs.
 
@@ -8,20 +8,20 @@ defmodule SferaDoc.Cache.ParsedTemplate do
 
   The cache is enabled by default with a 300-second TTL. Configure via:
 
-      config :sfera_doc, :cache,
+      config :docex, :cache,
         enabled: true,
         ttl: 300
   """
 
   use GenServer
 
-  @table :sfera_doc_ast_cache
+  @table :docex_ast_cache
   @table_opts [:set, :protected, :named_table, read_concurrency: true]
 
   @doc false
   def worker_spec do
     cond do
-      SferaDoc.Config.cache_enabled?() ->
+      Docex.Config.cache_enabled?() ->
         %{
           id: __MODULE__,
           start: {__MODULE__, :start_link, []},
@@ -41,7 +41,7 @@ defmodule SferaDoc.Cache.ParsedTemplate do
   @spec get(String.t(), pos_integer()) :: {:ok, term()} | :miss
   def get(name, version) do
     cond do
-      SferaDoc.Config.cache_enabled?() ->
+      Docex.Config.cache_enabled?() ->
         do_get(name, version)
 
       true ->
@@ -50,7 +50,7 @@ defmodule SferaDoc.Cache.ParsedTemplate do
   end
 
   defp do_get(name, version) do
-    ttl = SferaDoc.Config.cache_ttl()
+    ttl = Docex.Config.cache_ttl()
     now = System.monotonic_time(:second)
     key = {name, version}
 
@@ -65,7 +65,7 @@ defmodule SferaDoc.Cache.ParsedTemplate do
   @spec put(String.t(), pos_integer(), term()) :: :ok
   def put(name, version, ast) do
     cond do
-      SferaDoc.Config.cache_enabled?() ->
+      Docex.Config.cache_enabled?() ->
         GenServer.call(__MODULE__, {:put, name, version, ast})
 
       true ->
@@ -77,7 +77,7 @@ defmodule SferaDoc.Cache.ParsedTemplate do
   @spec invalidate(String.t(), pos_integer()) :: :ok
   def invalidate(name, version) do
     cond do
-      SferaDoc.Config.cache_enabled?() ->
+      Docex.Config.cache_enabled?() ->
         GenServer.call(__MODULE__, {:invalidate, name, version})
 
       true ->

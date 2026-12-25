@@ -1,7 +1,7 @@
-## SferaDoc
+## Docex
 
-[![Hex.pm](https://img.shields.io/hexpm/v/sfera_doc.svg)](https://hex.pm/packages/sfera_doc) [![HexDocs](https://img.shields.io/badge/hexdocs-reference-1f6feb)](https://hexdocs.pm/sfera_doc/SferaDoc.html) [![Website](https://img.shields.io/badge/website-sfera--doc-0ea5e9)](https://sfera-lab.github.io/sfera-doc/)
-[![codecov](https://codecov.io/github/sfera-lab/sfera-doc/graph/badge.svg?token=4LWIUF95R3)](https://codecov.io/github/sfera-lab/sfera-doc)
+[![Hex.pm](https://img.shields.io/hexpm/v/docex.svg)](https://hex.pm/packages/docex) [![HexDocs](https://img.shields.io/badge/hexdocs-reference-1f6feb)](https://hexdocs.pm/docex/Docex.html) [![Website](https://img.shields.io/badge/website-docex-0ea5e9)](https://sfera-lab.github.io/docex/)
+[![codecov](https://codecov.io/github/sfera-lab/docex/graph/badge.svg?token=4LWIUF95R3)](https://codecov.io/github/sfera-lab/docex)
 
 
 PDF generation library for Elixir. Store versioned [Liquid](https://shopify.github.io/liquid/) templates in your database, render them to PDF.
@@ -12,14 +12,14 @@ PDF generation library for Elixir. Store versioned [Liquid](https://shopify.gith
 
 ```elixir
 # 1. Create a template with Liquid syntax
-{:ok, _} = SferaDoc.create_template("invoice", """
+{:ok, _} = Docex.create_template("invoice", """
   <h1>Invoice #{{ number }}</h1>
   <p>Customer: {{ customer_name }}</p>
   <p>Total: {{ amount }}</p>
 """)
 
 # 2. Render to PDF
-{:ok, pdf_binary} = SferaDoc.render("invoice", %{
+{:ok, pdf_binary} = Docex.render("invoice", %{
   "number" => "INV-001",
   "customer_name" => "Acme Corp",
   "amount" => "$1,200"
@@ -41,7 +41,7 @@ That's it. Templates are versioned automatically, variables are validated, and P
 
 ## Workflows
 
-High-level flows showing how SferaDoc's core features work.
+High-level flows showing how Docex's core features work.
 
 ### Rendering PDFs
 
@@ -49,7 +49,7 @@ How `render/3` generates PDFs from templates and variables:
 
 ```mermaid
 flowchart TD
-    Start([Your App]) --> Render["SferaDoc.render(template, variables)"]
+    Start([Your App]) --> Render["Docex.render(template, variables)"]
     Render --> CheckVars{Validate variables <br> against user defined template validations}
 
     CheckVars -->|Failure| ErrVars[Error: failed validations]
@@ -86,7 +86,7 @@ How `create_template/3` and `activate_version/2` manage versions:
 ```mermaid
 flowchart TD
     YourApp(your app) --> Start1
-    Start1(["SferaDoc.create_template(name, body)"]) --> Check{Template<br/>exists?}
+    Start1(["Docex.create_template(name, body)"]) --> Check{Template<br/>exists?}
 
     Check -->|No - First time| CreateV1[Create version 1<br/>Mark as active]
     Check -->|Yes - Exists| CreateVN[Create version N+1<br/>Mark as active<br/>Deactivate old version]
@@ -94,7 +94,7 @@ flowchart TD
     CreateV1 --> Store[(Storage)]
     CreateVN --> Store
 
-    Start2(["SferaDoc.activate_version(name, version)"]) --> Rollback[Activate specified version<br/>Deactivate current version<br/>All versions preserved]
+    Start2(["Docex.activate_version(name, version)"]) --> Rollback[Activate specified version<br/>Deactivate current version<br/>All versions preserved]
     Rollback --> Store
 
     Store --> Render([render always uses<br/>active version by default])
@@ -105,14 +105,14 @@ flowchart TD
 - **Every call creates a new version**, previous versions are preserved
 - **Only one version is active** per template name at a time
 - **Rollback is safe** - activate an older version without deleting anything
-- **History is permanent** until you explicitly `SferaDoc.delete_template(template_name)`
+- **History is permanent** until you explicitly `Docex.delete_template(template_name)`
 
 ## Installation
 
 ```elixir
 def deps do
   [
-    {:sfera_doc, "~> 0.1.0"},
+    {:docex, "~> 0.1.0"},
 
     # Required if using the Ecto storage backend
     {:ecto_sql, "~> 3.10"},
@@ -144,16 +144,16 @@ Choose a storage backend for your templates. See [Understanding storage backends
 # config/config.exs
 
 # Ecto (recommended for production)
-config :sfera_doc, :store,
-  adapter: SferaDoc.Store.Ecto,
+config :docex, :store,
+  adapter: Docex.Store.Ecto,
   repo: MyApp.Repo
 
 # Redis
-config :sfera_doc, :store, adapter: SferaDoc.Store.Redis
-config :sfera_doc, :redis, host: "localhost", port: 6379
+config :docex, :store, adapter: Docex.Store.Redis
+config :docex, :redis, host: "localhost", port: 6379
 
 # ETS: dev/test only, data is lost on restart
-config :sfera_doc, :store, adapter: SferaDoc.Store.ETS
+config :docex, :store, adapter: Docex.Store.ETS
 ```
 
 ### 2. Create the database table (Ecto only)
@@ -166,9 +166,9 @@ Storage backends persist your **template source code** and **version history**. 
 
 | Adapter                | Use case                              | Persistence                     | Multi-node             |
 | ---------------------- | ------------------------------------- | ------------------------------- | ---------------------- |
-| `SferaDoc.Store.Ecto`  | Production: PostgreSQL, MySQL, SQLite | Durable (database)              | Yes (via shared DB)    |
-| `SferaDoc.Store.Redis` | Distributed / Redis-heavy stacks      | Durable (if Redis is persisted) | Yes (via shared Redis) |
-| `SferaDoc.Store.ETS`   | Development and testing only          | **Lost on restart**             | No (in-memory)         |
+| `Docex.Store.Ecto`  | Production: PostgreSQL, MySQL, SQLite | Durable (database)              | Yes (via shared DB)    |
+| `Docex.Store.Redis` | Distributed / Redis-heavy stacks      | Durable (if Redis is persisted) | Yes (via shared Redis) |
+| `Docex.Store.ETS`   | Development and testing only          | **Lost on restart**             | No (in-memory)         |
 
 **When to use each:**
 
@@ -192,7 +192,7 @@ All layers work independently. You can mix Ecto storage with Redis PDF cache, or
 ### Create a template
 
 ```elixir
-{:ok, template} = SferaDoc.create_template(
+{:ok, template} = Docex.create_template(
   "invoice",
   """
   <html>
@@ -212,7 +212,7 @@ All layers work independently. You can mix Ecto storage with Redis PDF cache, or
 ### Render to PDF
 
 ```elixir
-{:ok, pdf_binary} = SferaDoc.render("invoice", %{
+{:ok, pdf_binary} = Docex.render("invoice", %{
   "number"        => "INV-0042",
   "customer_name" => "Acme Corp",
   "amount"        => "$1,200.00"
@@ -227,7 +227,7 @@ If required variables are absent, rendering is short-circuited before any parsin
 
 ```elixir
 {:error, {:missing_variables, ["amount"]}} =
-  SferaDoc.render("invoice", %{"number" => "1", "customer_name" => "Acme"})
+  Docex.render("invoice", %{"number" => "1", "customer_name" => "Acme"})
 ```
 
 ### Template versioning
@@ -235,67 +235,67 @@ If required variables are absent, rendering is short-circuited before any parsin
 Calling `create_template/3` with the same name creates a new version and activates it. Previous versions are preserved.
 
 ```elixir
-{:ok, v1} = SferaDoc.create_template("report", "<p>Draft</p>")
-{:ok, v2} = SferaDoc.create_template("report", "<p>Final</p>")
+{:ok, v1} = Docex.create_template("report", "<p>Draft</p>")
+{:ok, v2} = Docex.create_template("report", "<p>Final</p>")
 
 # List all versions
-{:ok, versions} = SferaDoc.list_versions("report")
+{:ok, versions} = Docex.list_versions("report")
 # => [%Template{version: 2, is_active: true}, %Template{version: 1, is_active: false}]
 
 # Render a specific version
-{:ok, pdf} = SferaDoc.render("report", %{}, version: 1)
+{:ok, pdf} = Docex.render("report", %{}, version: 1)
 
 # Roll back to a previous version
-{:ok, _} = SferaDoc.activate_version("report", 1)
+{:ok, _} = Docex.activate_version("report", 1)
 ```
 
 ### Other operations
 
 ```elixir
 # Fetch template metadata (no rendering)
-{:ok, template} = SferaDoc.get_template("invoice")
-{:ok, template} = SferaDoc.get_template("invoice", version: 2)
+{:ok, template} = Docex.get_template("invoice")
+{:ok, template} = Docex.get_template("invoice", version: 2)
 
 # List all templates (active version per name)
-{:ok, templates} = SferaDoc.list_templates()
+{:ok, templates} = Docex.list_templates()
 
 # Delete all versions of a template
-:ok = SferaDoc.delete_template("invoice")
+:ok = Docex.delete_template("invoice")
 ```
 
 ## Configuration Reference
 
 ```elixir
 # Storage backend (required)
-config :sfera_doc, :store,
-  adapter: SferaDoc.Store.Ecto,
+config :docex, :store,
+  adapter: Docex.Store.Ecto,
   repo: MyApp.Repo,
   table_name: "sfera_doc_templates"   # optional, compile-time
 
 # Redis connection (when using Redis adapter)
-config :sfera_doc, :redis,
+config :docex, :redis,
   host: "localhost",
   port: 6379
 
 # Or with a URI:
-config :sfera_doc, :redis, "redis://localhost:6379"
+config :docex, :redis, "redis://localhost:6379"
 
 # Parsed template AST cache (default: enabled, 300s TTL)
-config :sfera_doc, :cache,
+config :docex, :cache,
   enabled: true,
   ttl: 300
 
 # ChromicPDF options (passed through to ChromicPDF supervisor)
-config :sfera_doc, :chromic_pdf,
+config :docex, :chromic_pdf,
   session_pool: [size: 2, timeout: 10_000]
 
 # Template engine adapter (defaults to Solid)
-config :sfera_doc, :template_engine,
-  adapter: SferaDoc.TemplateEngine.Solid
+config :docex, :template_engine,
+  adapter: Docex.TemplateEngine.Solid
 
 # PDF engine adapter (defaults to ChromicPDF)
-config :sfera_doc, :pdf_engine,
-  adapter: SferaDoc.PdfEngine.ChromicPDF
+config :docex, :pdf_engine,
+  adapter: Docex.PdfEngine.ChromicPDF
 ```
 
 ### PDF cache (opt-in)
@@ -305,12 +305,12 @@ served from Redis or ETS without touching the object store or Chrome.
 
 ```elixir
 # Redis (distributed, recommended for multi-node)
-config :sfera_doc, :pdf_hot_cache,
+config :docex, :pdf_hot_cache,
   adapter: :redis,
   ttl: 60          # seconds
 
 # ETS (single-node, zero external deps)
-config :sfera_doc, :pdf_hot_cache,
+config :docex, :pdf_hot_cache,
   adapter: :ets,
   ttl: 300
 ```
@@ -326,14 +326,14 @@ first-tier cache is populated, avoiding Chrome entirely.
 
 ```elixir
 # Amazon S3 (requires :ex_aws and :ex_aws_s3)
-config :sfera_doc, :pdf_object_store,
-  adapter: SferaDoc.Pdf.ObjectStore.S3,
+config :docex, :pdf_object_store,
+  adapter: Docex.Pdf.ObjectStore.S3,
   bucket: "my-pdfs",
-  prefix: "sfera_doc/"   # optional
+  prefix: "docex/"   # optional
 
 # Azure Blob Storage (requires :azurex)
-config :sfera_doc, :pdf_object_store,
-  adapter: SferaDoc.Pdf.ObjectStore.Azure,
+config :docex, :pdf_object_store,
+  adapter: Docex.Pdf.ObjectStore.Azure,
   container: "my-pdfs"
 
 # azurex credentials (can also be passed inline in the config above)
@@ -342,8 +342,8 @@ config :azurex, Azurex.Blob.Config,
   storage_account_key: "base64encodedkey=="
 
 # Local / shared file system (no extra deps)
-config :sfera_doc, :pdf_object_store,
-  adapter: SferaDoc.Pdf.ObjectStore.FileSystem,
+config :docex, :pdf_object_store,
+  adapter: Docex.Pdf.ObjectStore.FileSystem,
   path: "/var/data/pdfs"
 ```
 
@@ -355,21 +355,21 @@ request, the original behaviour).
 
 ## Telemetry
 
-SferaDoc emits the following telemetry events:
+Docex emits the following telemetry events:
 
 | Event                               | Measurements  | Metadata                 |
 | ----------------------------------- | ------------- | ------------------------ |
-| `[:sfera_doc, :render, :start]`     | `system_time` | `template_name`          |
-| `[:sfera_doc, :render, :stop]`      | `duration`    | `template_name`          |
-| `[:sfera_doc, :render, :exception]` | `duration`    | `template_name`, `error` |
+| `[:docex, :render, :start]`     | `system_time` | `template_name`          |
+| `[:docex, :render, :stop]`      | `duration`    | `template_name`          |
+| `[:docex, :render, :exception]` | `duration`    | `template_name`, `error` |
 
 ## Extensibility
 
-SferaDoc is built with a pluggable architecture. You can implement custom adapters for any of the following components:
+Docex is built with a pluggable architecture. You can implement custom adapters for any of the following components:
 
 ### Custom Storage Backends
 
-Implement `SferaDoc.Store.Behaviour` to integrate with other databases or cloud services.
+Implement `Docex.Store.Behaviour` to integrate with other databases or cloud services.
 
 **Use cases:** CouchDB, DynamoDB, Google Cloud Datastore, custom versioning logic
 
@@ -385,16 +385,16 @@ Implement `SferaDoc.Store.Behaviour` to integrate with other databases or cloud 
 **Example:**
 ```elixir
 defmodule MyApp.CustomStorageBackend do
-  @behaviour SferaDoc.Store.Behaviour
+  @behaviour Docex.Store.Behaviour
 
   # Implement all required callbacks...
 end
 
 # config/config.exs
-config :sfera_doc, :store, adapter: MyApp.CustomStorageBackend
+config :docex, :store, adapter: MyApp.CustomStorageBackend
 ```
 
-**Reference implementations:** [SferaDoc.Store.Ecto](https://github.com/sfera-lab/sfera-doc/blob/master/lib/sfera_doc/store/ecto.ex), [SferaDoc.Store.Redis](https://github.com/sfera-lab/sfera-doc/blob/master/lib/sfera_doc/store/redis.ex)
+**Reference implementations:** [Docex.Store.Ecto](https://github.com/sfera-lab/docex/blob/master/lib/sfera_doc/store/ecto.ex), [Docex.Store.Redis](https://github.com/sfera-lab/docex/blob/master/lib/sfera_doc/store/redis.ex)
 
 ### Custom Template Engines
 
@@ -407,18 +407,18 @@ Implement a custom template parser if you want to use something other than Liqui
 **Example:**
 ```elixir
 defmodule MyApp.CustomTemplateEngine.EEx do
-  @behaviour SferaDoc.TemplateEngine.Behaviour
+  @behaviour Docex.TemplateEngine.Behaviour
 
   def parse(source), do: {:ok, EEx.compile_string(source)}
   def render(compiled, variables), do: {:ok, compiled.(variables)}
 end
 
 # config/config.exs
-config :sfera_doc, :template_engine,
+config :docex, :template_engine,
   adapter: MyApp.CustomTemplateEngine.EEx
 ```
 
-**Reference implementation:** [SferaDoc.TemplateEngine.Solid](https://github.com/sfera-lab/sfera-doc/blob/master/lib/sfera_doc/template_engine/solid.ex)
+**Reference implementation:** [Docex.TemplateEngine.Solid](https://github.com/sfera-lab/docex/blob/master/lib/sfera_doc/template_engine/solid.ex)
 
 ### Custom PDF Engines
 
@@ -430,7 +430,7 @@ Implement a custom PDF renderer if you want to use something other than ChromicP
 **Example:**
 ```elixir
 defmodule MyApp.CustomPdfEngine do
-  @behaviour SferaDoc.PdfEngine.Behaviour
+  @behaviour Docex.PdfEngine.Behaviour
 
   def render_pdf(html, _opts) do
     # Call custom pdf engine via port or HTTP...
@@ -439,15 +439,15 @@ defmodule MyApp.CustomPdfEngine do
 end
 
 # config/config.exs
-config :sfera_doc, :pdf_engine,
+config :docex, :pdf_engine,
   adapter: MyApp.CustomPdfEngine.Puppeteer
 ```
 
-**Reference implementation:** [SferaDoc.PdfEngine.ChromicPDF](https://github.com/sfera-lab/sfera-doc/blob/master/lib/sfera_doc/pdf_engine/chromic_pdf.ex)
+**Reference implementation:** [Docex.PdfEngine.ChromicPDF](https://github.com/sfera-lab/docex/blob/master/lib/sfera_doc/pdf_engine/chromic_pdf.ex)
 
 ### Custom PDF Object Stores
 
-Implement `SferaDoc.Pdf.ObjectStore.Behaviour` to integrate with other object storage services.
+Implement `Docex.Pdf.ObjectStore.Behaviour` to integrate with other object storage services.
 
 **Use cases:** Google Cloud Storage, Cloudflare R2, Backblaze B2, MinIO, custom CDN integration
 
@@ -459,7 +459,7 @@ Implement `SferaDoc.Pdf.ObjectStore.Behaviour` to integrate with other object st
 **Example:**
 ```elixir
 defmodule MyApp.CustomObjectStore do
-  @behaviour SferaDoc.Pdf.ObjectStore.Behaviour
+  @behaviour Docex.Pdf.ObjectStore.Behaviour
 
   def put(key, pdf_binary, _opts), do: # Upload to custom object store
   def get(key, _opts), do: # Download from custom object store
@@ -467,12 +467,12 @@ defmodule MyApp.CustomObjectStore do
 end
 
 # config/config.exs
-config :sfera_doc, :pdf_object_store,
+config :docex, :pdf_object_store,
   adapter: MyApp.CustomObjectStore,
   bucket: "my-pdfs"
 ```
 
-**Reference implementations:** [S3](https://github.com/sfera-lab/sfera-doc/blob/master/lib/sfera_doc/pdf/object_store/s3.ex), [Azure](https://github.com/sfera-lab/sfera-doc/blob/master/lib/sfera_doc/pdf/object_store/azure.ex), [FileSystem](https://github.com/sfera-lab/sfera-doc/blob/master/lib/sfera_doc/pdf/object_store/file_system.ex)
+**Reference implementations:** [S3](https://github.com/sfera-lab/docex/blob/master/lib/sfera_doc/pdf/object_store/s3.ex), [Azure](https://github.com/sfera-lab/docex/blob/master/lib/sfera_doc/pdf/object_store/azure.ex), [FileSystem](https://github.com/sfera-lab/docex/blob/master/lib/sfera_doc/pdf/object_store/file_system.ex)
 
 ### Custom PDF Cache Adapters
 
@@ -482,12 +482,12 @@ Implement custom caching logic for the hot cache tier.
 
 **Note:** The cache adapter interface is simpler and primarily needs `get/1`, `put/3`, and `delete/1` operations.
 
-**Reference implementations:** Built-in Redis and ETS adapters in [SferaDoc.Pdf.HotCache](https://github.com/sfera-lab/sfera-doc/tree/master/lib/sfera_doc/pdf/hot_cache)
+**Reference implementations:** Built-in Redis and ETS adapters in [Docex.Pdf.HotCache](https://github.com/sfera-lab/docex/tree/master/lib/sfera_doc/pdf/hot_cache)
 
 ## Contributing/Development Guidlines 
 
-- [Running](https://github.com/sfera-lab/sfera-doc/wiki/Running-iex-session-from-library)
-- [Testing Guidlines](https://github.com/sfera-lab/sfera-doc/wiki/Running-tests-Testing-Guidlines)
+- [Running](https://github.com/sfera-lab/docex/wiki/Running-iex-session-from-library)
+- [Testing Guidlines](https://github.com/sfera-lab/docex/wiki/Running-tests-Testing-Guidlines)
 
 
  <h1> Made with ❤️ by<span style="font-weight:700;" > <a href='https://github.com/sfera-lab/'>Sfera Lab</a></span>

@@ -1,13 +1,13 @@
-defmodule SferaDoc.Store.Ecto.MigrationTest do
+defmodule Docex.Store.Ecto.MigrationTest do
   use ExUnit.Case, async: false
 
-  alias SferaDoc.TestRepo
+  alias Docex.TestRepo
 
   describe "migration macro" do
     test "generates migration for PostgreSQL adapter" do
       # Define a test migration module using the macro
       defmodule TestPostgresMigration do
-        use SferaDoc.Store.Ecto.Migration, adapter: :postgres
+        use Docex.Store.Ecto.Migration, adapter: :postgres
       end
 
       # Verify the module has the required functions
@@ -18,7 +18,7 @@ defmodule SferaDoc.Store.Ecto.MigrationTest do
 
     test "generates migration for SQLite adapter" do
       defmodule TestSQLiteMigration do
-        use SferaDoc.Store.Ecto.Migration, adapter: :sqlite
+        use Docex.Store.Ecto.Migration, adapter: :sqlite
       end
 
       # Verify the module has the required functions
@@ -29,7 +29,7 @@ defmodule SferaDoc.Store.Ecto.MigrationTest do
 
     test "generates migration for MySQL adapter" do
       defmodule TestMySQLMigration do
-        use SferaDoc.Store.Ecto.Migration, adapter: :mysql
+        use Docex.Store.Ecto.Migration, adapter: :mysql
       end
 
       # Verify the module has the required functions
@@ -40,7 +40,7 @@ defmodule SferaDoc.Store.Ecto.MigrationTest do
 
     test "generates migration with default adapter (postgres)" do
       defmodule TestDefaultMigration do
-        use SferaDoc.Store.Ecto.Migration
+        use Docex.Store.Ecto.Migration
       end
 
       # Verify the module has the required functions
@@ -52,7 +52,7 @@ defmodule SferaDoc.Store.Ecto.MigrationTest do
   describe "migration execution (SQLite)" do
     setup do
       # Use the existing TestRepo which is SQLite-based
-      table_name = SferaDoc.Config.ecto_table_name()
+      table_name = Docex.Config.ecto_table_name()
 
       # Clean up any existing table
       Ecto.Adapters.SQL.query!(TestRepo, "DROP TABLE IF EXISTS #{table_name}")
@@ -67,7 +67,7 @@ defmodule SferaDoc.Store.Ecto.MigrationTest do
     test "up/0 creates the table with correct columns", %{table_name: table_name} do
       # Define and run migration
       defmodule TestMigrationUp do
-        use SferaDoc.Store.Ecto.Migration, adapter: :sqlite
+        use Docex.Store.Ecto.Migration, adapter: :sqlite
       end
 
       # Create a test context that provides the migration functions
@@ -185,7 +185,7 @@ defmodule SferaDoc.Store.Ecto.MigrationTest do
 
   describe "table name configuration" do
     test "uses configured table name from Config module" do
-      table_name = SferaDoc.Config.ecto_table_name()
+      table_name = Docex.Config.ecto_table_name()
       assert is_binary(table_name)
       assert table_name =~ "sfera_doc"
     end
@@ -193,10 +193,10 @@ defmodule SferaDoc.Store.Ecto.MigrationTest do
     test "migration uses the configured table name" do
       # The macro should inject the table name at compile time
       # We can verify this by checking the generated SQL
-      table_name = SferaDoc.Config.ecto_table_name()
+      table_name = Docex.Config.ecto_table_name()
 
       defmodule TestTableNameMigration do
-        use SferaDoc.Store.Ecto.Migration, adapter: :sqlite
+        use Docex.Store.Ecto.Migration, adapter: :sqlite
       end
 
       # The macro should have expanded with the table name
@@ -208,7 +208,7 @@ defmodule SferaDoc.Store.Ecto.MigrationTest do
   describe "PostgreSQL-specific features" do
     test "macro includes pgcrypto extension for postgres adapter" do
       defmodule TestPostgresPgcrypto do
-        use SferaDoc.Store.Ecto.Migration, adapter: :postgres
+        use Docex.Store.Ecto.Migration, adapter: :postgres
 
         def get_up_sql do
           # This is a helper to inspect what would be executed
@@ -222,7 +222,7 @@ defmodule SferaDoc.Store.Ecto.MigrationTest do
     end
 
     test "macro includes partial unique index for postgres adapter" do
-      table_name = SferaDoc.Config.ecto_table_name()
+      table_name = Docex.Config.ecto_table_name()
 
       expected_sql = """
       CREATE UNIQUE INDEX #{table_name}_name_active_idx
@@ -240,7 +240,7 @@ defmodule SferaDoc.Store.Ecto.MigrationTest do
   describe "adapter-specific behavior" do
     test "postgres adapter includes postgres-specific DDL" do
       defmodule TestPostgresAdapter do
-        use SferaDoc.Store.Ecto.Migration, adapter: :postgres
+        use Docex.Store.Ecto.Migration, adapter: :postgres
       end
 
       # The module should be defined
@@ -249,7 +249,7 @@ defmodule SferaDoc.Store.Ecto.MigrationTest do
 
     test "sqlite adapter skips postgres-specific DDL" do
       defmodule TestSQLiteAdapter do
-        use SferaDoc.Store.Ecto.Migration, adapter: :sqlite
+        use Docex.Store.Ecto.Migration, adapter: :sqlite
       end
 
       # The module should be defined
@@ -258,7 +258,7 @@ defmodule SferaDoc.Store.Ecto.MigrationTest do
 
     test "mysql adapter skips postgres-specific DDL" do
       defmodule TestMySQLAdapter do
-        use SferaDoc.Store.Ecto.Migration, adapter: :mysql
+        use Docex.Store.Ecto.Migration, adapter: :mysql
       end
 
       # The module should be defined

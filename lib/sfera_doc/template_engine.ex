@@ -1,7 +1,7 @@
-defmodule SferaDoc.TemplateEngine do
+defmodule Docex.TemplateEngine do
   @moduledoc false
 
-  alias SferaDoc.Config
+  alias Docex.Config
 
   @spec parse(String.t()) :: {:ok, term()} | {:error, any()}
   def parse(template_body), do: Config.template_engine_adapter().parse(template_body)

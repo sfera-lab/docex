@@ -1,48 +1,48 @@
 cond do
   Code.ensure_loaded?(Ecto.Query) ->
-    defmodule SferaDoc.Store.Ecto do
+    defmodule Docex.Store.Ecto do
       @moduledoc """
-      Ecto-backed storage adapter for SferaDoc.
+      Ecto-backed storage adapter for Docex.
 
       Works with PostgreSQL, MySQL, and SQLite via `ecto_sql`.
 
       ## Configuration
 
-          config :sfera_doc, :store,
-            adapter: SferaDoc.Store.Ecto,
+          config :docex, :store,
+            adapter: Docex.Store.Ecto,
             repo: MyApp.Repo
 
       The Ecto repo is managed by the host application's supervision tree.
-      SferaDoc does not start or supervise it (`worker_spec/0` returns `nil`).
+      Docex does not start or supervise it (`worker_spec/0` returns `nil`).
 
       ## Database Setup
 
       Add a migration to your app:
 
-          defmodule MyApp.Repo.Migrations.CreateSferaDocTemplates do
-            use SferaDoc.Store.Ecto.Migration
+          defmodule MyApp.Repo.Migrations.CreateDocexTemplates do
+            use Docex.Store.Ecto.Migration
           end
 
-      Or run: `mix sfera_doc.ecto.setup`
+      Or run: `mix docex.ecto.setup`
       """
-      @behaviour SferaDoc.Store.Adapter
+      @behaviour Docex.Store.Adapter
 
-      alias SferaDoc.Store.Ecto.Record
-      alias SferaDoc.{Config, Template}
+      alias Docex.Store.Ecto.Record
+      alias Docex.{Config, Template}
       import Ecto.Query
 
       # ---------------------------------------------------------------------------
       # worker_spec/0
       # ---------------------------------------------------------------------------
 
-      @impl SferaDoc.Store.Adapter
+      @impl Docex.Store.Adapter
       def worker_spec, do: nil
 
       # ---------------------------------------------------------------------------
       # get/1
       # ---------------------------------------------------------------------------
 
-      @impl SferaDoc.Store.Adapter
+      @impl Docex.Store.Adapter
       def get(name) do
         repo = Config.ecto_repo()
 
@@ -58,7 +58,7 @@ cond do
       # get_version/2
       # ---------------------------------------------------------------------------
 
-      @impl SferaDoc.Store.Adapter
+      @impl Docex.Store.Adapter
       def get_version(name, version) do
         repo = Config.ecto_repo()
 
@@ -74,7 +74,7 @@ cond do
       # put/1
       # ---------------------------------------------------------------------------
 
-      @impl SferaDoc.Store.Adapter
+      @impl Docex.Store.Adapter
       def put(%Template{} = template) do
         repo = Config.ecto_repo()
 
@@ -109,7 +109,7 @@ cond do
       # list/0
       # ---------------------------------------------------------------------------
 
-      @impl SferaDoc.Store.Adapter
+      @impl Docex.Store.Adapter
       def list do
         repo = Config.ecto_repo()
         {:ok, repo.all(Record.all_active_query()) |> Enum.map(&Record.to_template/1)}
@@ -121,7 +121,7 @@ cond do
       # list_versions/1
       # ---------------------------------------------------------------------------
 
-      @impl SferaDoc.Store.Adapter
+      @impl Docex.Store.Adapter
       def list_versions(name) do
         repo = Config.ecto_repo()
         {:ok, repo.all(Record.versions_query(name)) |> Enum.map(&Record.to_template/1)}
@@ -133,7 +133,7 @@ cond do
       # activate_version/2
       # ---------------------------------------------------------------------------
 
-      @impl SferaDoc.Store.Adapter
+      @impl Docex.Store.Adapter
       def activate_version(name, version) do
         repo = Config.ecto_repo()
 
@@ -167,7 +167,7 @@ cond do
       # delete/1
       # ---------------------------------------------------------------------------
 
-      @impl SferaDoc.Store.Adapter
+      @impl Docex.Store.Adapter
       def delete(name) do
         repo = Config.ecto_repo()
 

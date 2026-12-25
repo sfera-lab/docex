@@ -1,10 +1,10 @@
-defmodule SferaDoc.Store.RedisTest do
+defmodule Docex.Store.RedisTest do
   use ExUnit.Case, async: false
 
   @moduletag :redis
 
-  alias SferaDoc.{Store, Template}
-  alias SferaDoc.Store.Redis
+  alias Docex.{Store, Template}
+  alias Docex.Store.Redis
 
   setup do
     # Start Redis connection
@@ -14,12 +14,12 @@ defmodule SferaDoc.Store.RedisTest do
     Redix.command!(conn, ["FLUSHDB"])
 
     # Configure Redis store
-    Application.put_env(:sfera_doc, :store, adapter: Redis)
-    Application.put_env(:sfera_doc, :redis, host: "localhost", port: 6379)
+    Application.put_env(:docex, :store, adapter: Redis)
+    Application.put_env(:docex, :redis, host: "localhost", port: 6379)
 
     on_exit(fn ->
-      Application.delete_env(:sfera_doc, :store)
-      Application.delete_env(:sfera_doc, :redis)
+      Application.delete_env(:docex, :store)
+      Application.delete_env(:docex, :redis)
     end)
 
     %{conn: conn}

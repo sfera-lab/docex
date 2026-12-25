@@ -1,9 +1,9 @@
 import Config
 
-config :sfera_doc,
-  ecto_repos: [SferaDoc.Dev.Repo]
+config :docex,
+  ecto_repos: [Docex.Dev.Repo]
 
-config :sfera_doc, SferaDoc.Dev.Repo,
+config :docex, Docex.Dev.Repo,
   database: "sfera_doc_dev",
   hostname: "localhost",
   port: 5432,
@@ -11,6 +11,6 @@ config :sfera_doc, SferaDoc.Dev.Repo,
   password: "postgres",
   pool_size: 10
 
-config :sfera_doc, :store,
-  adapter: SferaDoc.Store.Ecto,
-  repo: SferaDoc.Dev.Repo
+config :docex, :store,
+  adapter: Docex.Store.Ecto,
+  repo: Docex.Dev.Repo

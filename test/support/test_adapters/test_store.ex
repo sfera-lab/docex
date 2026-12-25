@@ -1,10 +1,10 @@
-defmodule SferaDoc.TestStore do
+defmodule Docex.TestStore do
   @moduledoc false
-  @behaviour SferaDoc.Store.Adapter
+  @behaviour Docex.Store.Adapter
 
-  alias SferaDoc.Template
+  alias Docex.Template
 
-  @table :sfera_doc_test_store
+  @table :docex_test_store
 
   @impl true
   def worker_spec, do: nil

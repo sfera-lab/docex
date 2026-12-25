@@ -1,8 +1,8 @@
-defmodule SferaDoc do
+defmodule Docex do
   @moduledoc """
   PDF generation with versioned Liquid templates.
 
-  SferaDoc combines:
+  Docex combines:
   - **Storage**: Templates in Ecto/ETS/Redis with automatic versioning
   - **Parsing**: Liquid templates via [`solid`](https://hex.pm/packages/solid) (default, pluggable), cached in ETS
   - **Rendering**: HTML to PDF via [`chromic_pdf`](https://hex.pm/packages/chromic_pdf) (default, pluggable)
@@ -12,24 +12,24 @@ defmodule SferaDoc do
   ## Quick Start
 
       # 1. Configure storage
-      config :sfera_doc, :store,
-        adapter: SferaDoc.Store.Ecto,
+      config :docex, :store,
+        adapter: Docex.Store.Ecto,
         repo: MyApp.Repo
 
       # 2. Add migration
-      defmodule MyApp.Repo.Migrations.CreateSferaDocTemplates do
-        use SferaDoc.Store.Ecto.Migration
+      defmodule MyApp.Repo.Migrations.CreateDocexTemplates do
+        use Docex.Store.Ecto.Migration
       end
 
       # 3. Create template
-      {:ok, template} = SferaDoc.create_template(
+      {:ok, template} = Docex.create_template(
         "invoice",
         "<h1>Invoice for {{ customer_name }}</h1><p>Amount: {{ amount }}</p>",
         variables_schema: %{"required" => ["customer_name", "amount"]}
       )
 
       # 4. Render to PDF
-      {:ok, pdf_binary} = SferaDoc.render("invoice", %{
+      {:ok, pdf_binary} = Docex.render("invoice", %{
         "customer_name" => "Acme Corp",
         "amount" => "$1,200.00"
       })
@@ -43,13 +43,13 @@ defmodule SferaDoc do
 
   | Adapter | Use case |
   |---|---|
-  | `SferaDoc.Store.Ecto` | Production (PostgreSQL, MySQL, SQLite) |
-  | `SferaDoc.Store.ETS` | Development/testing only |
-  | `SferaDoc.Store.Redis` | Distributed systems |
+  | `Docex.Store.Ecto` | Production (PostgreSQL, MySQL, SQLite) |
+  | `Docex.Store.ETS` | Development/testing only |
+  | `Docex.Store.Redis` | Distributed systems |
 
   ## Two-Tier PDF Storage
 
-  SferaDoc uses a two-tier storage system for rendered PDFs:
+  Docex uses a two-tier storage system for rendered PDFs:
 
   1. **Cache** (fast, in-memory) - First lookup, short TTL
   2. **Object store** (durable storage) - Second lookup, survives restarts
@@ -59,18 +59,18 @@ defmodule SferaDoc do
   Fast in-memory cache. Supports Redis or ETS. Disabled by default.
 
       # Redis (multi-node, production)
-      config :sfera_doc, :pdf_hot_cache,
+      config :docex, :pdf_hot_cache,
         adapter: :redis,
         ttl: 60
 
       # ETS (single-node, development)
-      config :sfera_doc, :pdf_hot_cache,
+      config :docex, :pdf_hot_cache,
         adapter: :ets,
         ttl: 300
 
   Override Redis connection (reuses `:redis` config by default):
 
-      config :sfera_doc, :pdf_hot_cache,
+      config :docex, :pdf_hot_cache,
         adapter: :redis,
         ttl: 60,
         redis: [host: "cache.example.com", port: 6379]
@@ -81,14 +81,14 @@ defmodule SferaDoc do
 
   | Adapter | Storage |
   |---|---|
-  | `SferaDoc.Pdf.ObjectStore.S3` | Amazon S3 / S3-compatible |
-  | `SferaDoc.Pdf.ObjectStore.Azure` | Azure Blob Storage |
-  | `SferaDoc.Pdf.ObjectStore.FileSystem` | Local/shared filesystem |
+  | `Docex.Pdf.ObjectStore.S3` | Amazon S3 / S3-compatible |
+  | `Docex.Pdf.ObjectStore.Azure` | Azure Blob Storage |
+  | `Docex.Pdf.ObjectStore.FileSystem` | Local/shared filesystem |
 
   Example S3 configuration:
 
-      config :sfera_doc, :pdf_object_store,
-        adapter: SferaDoc.Pdf.ObjectStore.S3,
+      config :docex, :pdf_object_store,
+        adapter: Docex.Pdf.ObjectStore.S3,
         bucket: "my-pdfs",
         region: "us-east-1"
 
@@ -103,9 +103,9 @@ defmodule SferaDoc do
 
   Calling `create_template/3` with the same name creates a new version. Previous versions are preserved.
 
-      iex> SferaDoc.create_template("template_name", "<h1>v1</h1>")
+      iex> Docex.create_template("template_name", "<h1>v1</h1>")
       {:ok,
-       %SferaDoc.Template{
+       %Docex.Template{
          id: "c41ee418-e479-4751-8331-b55af0f8ef97",
          name: "template_name",
          body: "<h1>v1</h1>",
@@ -116,9 +116,9 @@ defmodule SferaDoc do
          updated_at: ~U[2026-03-06 20:26:41Z]
        }}
 
-      iex> SferaDoc.create_template("template_name", "<h1>v2</h1>")
+      iex> Docex.create_template("template_name", "<h1>v2</h1>")
       {:ok,
-       %SferaDoc.Template{
+       %Docex.Template{
          id: "942ba9af-a542-43e8-9b71-1313e2c551ef",
          name: "template_name",
          body: "<h1>v2</h1>",
@@ -129,10 +129,10 @@ defmodule SferaDoc do
          updated_at: ~U[2026-03-06 20:28:25Z]
        }}
 
-      iex> SferaDoc.list_versions("template_name")
+      iex> Docex.list_versions("template_name")
       {:ok,
        [
-         %SferaDoc.Template{
+         %Docex.Template{
            id: "942ba9af-a542-43e8-9b71-1313e2c551ef",
            name: "template_name",
            body: "<h1>v2</h1>",
@@ -142,7 +142,7 @@ defmodule SferaDoc do
            inserted_at: ~U[2026-03-06 20:28:25Z],
            updated_at: ~U[2026-03-06 20:28:25Z]
          },
-         %SferaDoc.Template{
+         %Docex.Template{
            id: "c41ee418-e479-4751-8331-b55af0f8ef97",
            name: "template_name",
            body: "<h1>v1</h1>",
@@ -154,9 +154,9 @@ defmodule SferaDoc do
          }
        ]}
 
-      iex> SferaDoc.activate_version("template_name", 1)  # rollback
+      iex> Docex.activate_version("template_name", 1)  # rollback
       {:ok,
-       %SferaDoc.Template{
+       %Docex.Template{
          id: "c41ee418-e479-4751-8331-b55af0f8ef97",
          name: "template_name",
          body: "<h1>v1</h1>",
@@ -167,10 +167,10 @@ defmodule SferaDoc do
          updated_at: ~U[2026-03-06 20:31:45Z]
        }}
 
-      iex> SferaDoc.list_versions("template_name")
+      iex> Docex.list_versions("template_name")
       {:ok,
        [
-         %SferaDoc.Template{
+         %Docex.Template{
            id: "942ba9af-a542-43e8-9b71-1313e2c551ef",
            name: "template_name",
            body: "<h1>v2</h1>",
@@ -180,7 +180,7 @@ defmodule SferaDoc do
            inserted_at: ~U[2026-03-06 20:28:25Z],
            updated_at: ~U[2026-03-06 20:28:25Z]
          },
-         %SferaDoc.Template{
+         %Docex.Template{
            id: "c41ee418-e479-4751-8331-b55af0f8ef97",
            name: "template_name",
            body: "<h1>v1</h1>",
@@ -198,10 +198,10 @@ defmodule SferaDoc do
 
   Storage backends, template engines, and PDF engines are all swappable via behavior adapters.
 
-  **Storage Backend** - Implement `SferaDoc.Store.Adapter`:
+  **Storage Backend** - Implement `Docex.Store.Adapter`:
 
       defmodule MyApp.MongoAdapter do
-        @behaviour SferaDoc.Store.Adapter
+        @behaviour Docex.Store.Adapter
 
         def worker_spec, do: nil  # Assuming Mongo supervised elsewhere
 
@@ -214,25 +214,25 @@ defmodule SferaDoc do
         def delete(name), do: # Delete all versions
       end
 
-      config :sfera_doc, :store,
+      config :docex, :store,
         adapter: MyApp.MongoAdapter
 
-  **Template Engine** - Implement `SferaDoc.TemplateEngine.Adapter`:
+  **Template Engine** - Implement `Docex.TemplateEngine.Adapter`:
 
       defmodule MyApp.CustomTemplateEngine do
-        @behaviour SferaDoc.TemplateEngine.Adapter
+        @behaviour Docex.TemplateEngine.Adapter
 
         def parse(template), do: {:ok, Mustache.compile(template)}
         def render(ast, vars), do: {:ok, Mustache.render(ast, vars)}
       end
 
-      config :sfera_doc, :template_engine,
+      config :docex, :template_engine,
         adapter: MyApp.CustomTemplateEngine
 
-  **PDF Engine** - Implement `SferaDoc.PdfEngine.Adapter`:
+  **PDF Engine** - Implement `Docex.PdfEngine.Adapter`:
 
       defmodule MyApp.CustomPdfEngine do
-        @behaviour SferaDoc.PdfEngine.Adapter
+        @behaviour Docex.PdfEngine.Adapter
 
         def render(html, _opts) do
           # Shell out to WeasyPrint, wkhtmltopdf, etc.
@@ -240,13 +240,13 @@ defmodule SferaDoc do
         end
       end
 
-      config :sfera_doc, :pdf_engine,
+      config :docex, :pdf_engine,
         adapter: MyApp.CustomPdfEngine
 
-  **PDF Object Store** - Implement `SferaDoc.Pdf.ObjectStore.Adapter`:
+  **PDF Object Store** - Implement `Docex.Pdf.ObjectStore.Adapter`:
 
       defmodule MyApp.GCSAdapter do
-        @behaviour SferaDoc.Pdf.ObjectStore.Adapter
+        @behaviour Docex.Pdf.ObjectStore.Adapter
 
         def worker_spec, do: nil  # HTTP client, no supervision needed
 
@@ -261,11 +261,11 @@ defmodule SferaDoc do
         end
       end
 
-      config :sfera_doc, :pdf_object_store,
+      config :docex, :pdf_object_store,
         adapter: MyApp.GCSAdapter
   """
 
-  alias SferaDoc.{Store, Renderer, Template}
+  alias Docex.{Store, Renderer, Template}
 
   # ---------------------------------------------------------------------------
   # Rendering
@@ -290,7 +290,7 @@ defmodule SferaDoc do
 
   ## Examples
 
-      {:ok, pdf} = SferaDoc.render(
+      {:ok, pdf} = Docex.render(
                "welcome_email",
                %{"name" => "Alice"}
              )
@@ -319,7 +319,7 @@ defmodule SferaDoc do
 
       # First time - creates version 1
       {:ok,
-       %SferaDoc.Template{
+       %Docex.Template{
          id: "cd940533-52ee-4b6a-bb14-902f21d234b6",
          name: "welcome_email",
          body: "<p>Hello {{ name }}!</p>",
@@ -328,7 +328,7 @@ defmodule SferaDoc do
          variables_schema: %{"required" => ["name"]},
          inserted_at: ~U[2026-03-06 19:31:09Z],
          updated_at: ~U[2026-03-06 19:31:09Z]
-       }} = SferaDoc.create_template(
+       }} = Docex.create_template(
                "welcome_email",
                "<p>Hello {{ name }}!</p>",
                variables_schema: %{"required" => ["name"]}
@@ -336,7 +336,7 @@ defmodule SferaDoc do
 
       # Subsequent call - creates version 2
       {:ok,
-       %SferaDoc.Template{
+       %Docex.Template{
          id: "942ba9af-a542-43e8-9b71-1313e2c551ef",
          name: "welcome_email",
          body: "<p>Hi {{ name }}! Welcome aboard.</p>",
@@ -345,7 +345,7 @@ defmodule SferaDoc do
          variables_schema: %{"required" => ["name"]},
          inserted_at: ~U[2026-03-06 19:35:22Z],
          updated_at: ~U[2026-03-06 19:35:22Z]
-       }} = SferaDoc.create_template(
+       }} = Docex.create_template(
                "welcome_email",
                "<p>Hi {{ name }}! Welcome aboard.</p>",
                variables_schema: %{"required" => ["name"]}
@@ -370,8 +370,8 @@ defmodule SferaDoc do
 
   ## Examples
 
-      {:ok, template} = SferaDoc.get_template("invoice")
-      {:ok, v2} = SferaDoc.get_template("invoice", version: 2)
+      {:ok, template} = Docex.get_template("invoice")
+      {:ok, v2} = Docex.get_template("invoice", version: 2)
   """
   @spec get_template(String.t(), keyword()) :: {:ok, Template.t()} | {:error, any()}
   def get_template(name, opts \\ []) do
@@ -400,7 +400,7 @@ defmodule SferaDoc do
 
   ## Example
 
-      {:ok, template} = SferaDoc.activate_version("invoice", 1)
+      {:ok, template} = Docex.activate_version("invoice", 1)
   """
   @spec activate_version(String.t(), pos_integer()) ::
           {:ok, Template.t()} | {:error, any()}

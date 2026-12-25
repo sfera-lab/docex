@@ -1,6 +1,6 @@
-defmodule SferaDoc.Store.ETS do
+defmodule Docex.Store.ETS do
   @moduledoc """
-  ETS-backed in-memory storage adapter for SferaDoc.
+  ETS-backed in-memory storage adapter for Docex.
 
   > #### Development and testing only {: .warning}
   >
@@ -9,21 +9,21 @@ defmodule SferaDoc.Store.ETS do
 
   ## Configuration
 
-      config :sfera_doc, :store,
-        adapter: SferaDoc.Store.ETS
+      config :docex, :store,
+        adapter: Docex.Store.ETS
   """
 
-  @behaviour SferaDoc.Store.Adapter
+  @behaviour Docex.Store.Adapter
 
   use GenServer
 
-  @table :sfera_doc_store_ets
+  @table :docex_store_ets
 
   # ---------------------------------------------------------------------------
   # Adapter callbacks
   # ---------------------------------------------------------------------------
 
-  @impl SferaDoc.Store.Adapter
+  @impl Docex.Store.Adapter
   def worker_spec do
     %{
       id: __MODULE__,
@@ -33,7 +33,7 @@ defmodule SferaDoc.Store.ETS do
     }
   end
 
-  @impl SferaDoc.Store.Adapter
+  @impl Docex.Store.Adapter
   def get(name) do
     case active_template(name) do
       nil -> {:error, :not_found}
@@ -41,7 +41,7 @@ defmodule SferaDoc.Store.ETS do
     end
   end
 
-  @impl SferaDoc.Store.Adapter
+  @impl Docex.Store.Adapter
   def get_version(name, version) do
     case :ets.lookup(@table, {name, version}) do
       [{_key, _v, template}] -> {:ok, template}
@@ -49,12 +49,12 @@ defmodule SferaDoc.Store.ETS do
     end
   end
 
-  @impl SferaDoc.Store.Adapter
+  @impl Docex.Store.Adapter
   def put(template) do
     GenServer.call(__MODULE__, {:put, template})
   end
 
-  @impl SferaDoc.Store.Adapter
+  @impl Docex.Store.Adapter
   def list do
     templates =
       :ets.tab2list(@table)
@@ -65,7 +65,7 @@ defmodule SferaDoc.Store.ETS do
     {:ok, templates}
   end
 
-  @impl SferaDoc.Store.Adapter
+  @impl Docex.Store.Adapter
   def list_versions(name) do
     templates =
       :ets.match_object(@table, {{name, :_}, :_, :_})
@@ -75,12 +75,12 @@ defmodule SferaDoc.Store.ETS do
     {:ok, templates}
   end
 
-  @impl SferaDoc.Store.Adapter
+  @impl Docex.Store.Adapter
   def activate_version(name, version) do
     GenServer.call(__MODULE__, {:activate_version, name, version})
   end
 
-  @impl SferaDoc.Store.Adapter
+  @impl Docex.Store.Adapter
   def delete(name) do
     GenServer.call(__MODULE__, {:delete, name})
   end

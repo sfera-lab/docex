@@ -1,16 +1,16 @@
-defmodule SferaDoc.SupervisorTest do
+defmodule Docex.SupervisorTest do
   use ExUnit.Case, async: false
 
-  alias SferaDoc.Supervisor, as: SferaSupervisor
+  alias Docex.Supervisor, as: SferaSupervisor
 
   setup do
     # Store original config
-    original_store = Application.get_env(:sfera_doc, :store)
-    original_pdf_engine = Application.get_env(:sfera_doc, :pdf_engine)
-    original_chromic_pdf = Application.get_env(:sfera_doc, :chromic_pdf)
-    original_cache = Application.get_env(:sfera_doc, :cache)
-    original_pdf_hot_cache = Application.get_env(:sfera_doc, :pdf_hot_cache)
-    original_pdf_object_store = Application.get_env(:sfera_doc, :pdf_object_store)
+    original_store = Application.get_env(:docex, :store)
+    original_pdf_engine = Application.get_env(:docex, :pdf_engine)
+    original_chromic_pdf = Application.get_env(:docex, :chromic_pdf)
+    original_cache = Application.get_env(:docex, :cache)
+    original_pdf_hot_cache = Application.get_env(:docex, :pdf_hot_cache)
+    original_pdf_object_store = Application.get_env(:docex, :pdf_object_store)
 
     on_exit(fn ->
       # Restore original config
@@ -25,14 +25,14 @@ defmodule SferaDoc.SupervisorTest do
     :ok
   end
 
-  defp restore_env(key, nil), do: Application.delete_env(:sfera_doc, key)
-  defp restore_env(key, value), do: Application.put_env(:sfera_doc, key, value)
+  defp restore_env(key, nil), do: Application.delete_env(:docex, key)
+  defp restore_env(key, value), do: Application.put_env(:docex, key, value)
 
   describe "init/1" do
     test "returns child specs with :one_for_one strategy" do
       # Configure minimal setup
-      Application.put_env(:sfera_doc, :store, adapter: SferaDoc.Store.ETS)
-      Application.put_env(:sfera_doc, :cache, enabled: true)
+      Application.put_env(:docex, :store, adapter: Docex.Store.ETS)
+      Application.put_env(:docex, :cache, enabled: true)
 
       {:ok, {strategy_opts, children}} = SferaSupervisor.init([])
 
@@ -45,11 +45,11 @@ defmodule SferaDoc.SupervisorTest do
 
     test "filters out nil worker specs" do
       # Configure to disable optional components
-      Application.put_env(:sfera_doc, :store, adapter: SferaDoc.Store.ETS)
-      Application.put_env(:sfera_doc, :cache, enabled: false)
-      Application.put_env(:sfera_doc, :pdf_hot_cache, adapter: nil)
-      Application.put_env(:sfera_doc, :pdf_object_store, adapter: nil)
-      Application.put_env(:sfera_doc, :chromic_pdf, disabled: true)
+      Application.put_env(:docex, :store, adapter: Docex.Store.ETS)
+      Application.put_env(:docex, :cache, enabled: false)
+      Application.put_env(:docex, :pdf_hot_cache, adapter: nil)
+      Application.put_env(:docex, :pdf_object_store, adapter: nil)
+      Application.put_env(:docex, :chromic_pdf, disabled: true)
 
       {:ok, {_strategy, children}} = SferaSupervisor.init([])
 
@@ -61,82 +61,82 @@ defmodule SferaDoc.SupervisorTest do
     end
 
     test "includes ParsedTemplate cache when enabled" do
-      Application.put_env(:sfera_doc, :store, adapter: SferaDoc.Store.ETS)
-      Application.put_env(:sfera_doc, :cache, enabled: true)
+      Application.put_env(:docex, :store, adapter: Docex.Store.ETS)
+      Application.put_env(:docex, :cache, enabled: true)
 
       {:ok, {_strategy, children}} = SferaSupervisor.init([])
 
-      cache_spec = Enum.find(children, fn spec -> spec[:id] == SferaDoc.Cache.ParsedTemplate end)
+      cache_spec = Enum.find(children, fn spec -> spec[:id] == Docex.Cache.ParsedTemplate end)
       assert cache_spec != nil
     end
 
     test "excludes ParsedTemplate cache when disabled" do
-      Application.put_env(:sfera_doc, :store, adapter: SferaDoc.Store.ETS)
-      Application.put_env(:sfera_doc, :cache, enabled: false)
+      Application.put_env(:docex, :store, adapter: Docex.Store.ETS)
+      Application.put_env(:docex, :cache, enabled: false)
 
       {:ok, {_strategy, children}} = SferaSupervisor.init([])
 
-      cache_spec = Enum.find(children, fn spec -> spec[:id] == SferaDoc.Cache.ParsedTemplate end)
+      cache_spec = Enum.find(children, fn spec -> spec[:id] == Docex.Cache.ParsedTemplate end)
       assert cache_spec == nil
     end
 
     test "includes store worker spec" do
-      Application.put_env(:sfera_doc, :store, adapter: SferaDoc.Store.ETS)
+      Application.put_env(:docex, :store, adapter: Docex.Store.ETS)
 
       {:ok, {_strategy, children}} = SferaSupervisor.init([])
 
-      store_spec = Enum.find(children, fn spec -> spec[:id] == SferaDoc.Store.ETS end)
+      store_spec = Enum.find(children, fn spec -> spec[:id] == Docex.Store.ETS end)
       assert store_spec != nil
     end
 
     test "includes HotCache when configured with ETS" do
-      Application.put_env(:sfera_doc, :store, adapter: SferaDoc.Store.ETS)
-      Application.put_env(:sfera_doc, :pdf_hot_cache, adapter: :ets)
+      Application.put_env(:docex, :store, adapter: Docex.Store.ETS)
+      Application.put_env(:docex, :pdf_hot_cache, adapter: :ets)
 
       {:ok, {_strategy, children}} = SferaSupervisor.init([])
 
-      hot_cache_spec = Enum.find(children, fn spec -> spec[:id] == SferaDoc.Pdf.HotCache end)
+      hot_cache_spec = Enum.find(children, fn spec -> spec[:id] == Docex.Pdf.HotCache end)
       assert hot_cache_spec != nil
     end
 
     test "excludes HotCache when not configured" do
-      Application.put_env(:sfera_doc, :store, adapter: SferaDoc.Store.ETS)
-      Application.delete_env(:sfera_doc, :pdf_hot_cache)
+      Application.put_env(:docex, :store, adapter: Docex.Store.ETS)
+      Application.delete_env(:docex, :pdf_hot_cache)
 
       {:ok, {_strategy, children}} = SferaSupervisor.init([])
 
-      hot_cache_spec = Enum.find(children, fn spec -> spec[:id] == SferaDoc.Pdf.HotCache end)
+      hot_cache_spec = Enum.find(children, fn spec -> spec[:id] == Docex.Pdf.HotCache end)
       assert hot_cache_spec == nil
     end
   end
 
   describe "store_worker_spec/0" do
     test "returns spec for ETS store" do
-      Application.put_env(:sfera_doc, :store, adapter: SferaDoc.Store.ETS)
+      Application.put_env(:docex, :store, adapter: Docex.Store.ETS)
 
       {:ok, {_strategy, children}} = SferaSupervisor.init([])
 
-      ets_spec = Enum.find(children, fn spec -> spec[:id] == SferaDoc.Store.ETS end)
+      ets_spec = Enum.find(children, fn spec -> spec[:id] == Docex.Store.ETS end)
       assert ets_spec != nil
-      assert ets_spec[:start] == {SferaDoc.Store.ETS, :start_link, []}
+      assert ets_spec[:start] == {Docex.Store.ETS, :start_link, []}
     end
 
     test "returns nil for Ecto store (managed by host app)" do
-      Application.put_env(:sfera_doc, :store,
-        adapter: SferaDoc.Store.Ecto,
-        repo: SferaDoc.TestRepo
+      Application.put_env(:docex, :store,
+        adapter: Docex.Store.Ecto,
+        repo: Docex.TestRepo
       )
 
       {:ok, {_strategy, children}} = SferaSupervisor.init([])
 
       # Ecto store should not be in children (it returns nil worker_spec)
-      ecto_spec = Enum.find(children, fn spec -> Map.get(spec, :id) == SferaDoc.Store.Ecto end)
+      ecto_spec = Enum.find(children, fn spec -> Map.get(spec, :id) == Docex.Store.Ecto end)
       assert ecto_spec == nil
     end
 
     test "raises error when store adapter module is missing" do
       # Configure non-existent adapter
-      Application.put_env(:sfera_doc, :store, adapter: NonExistentAdapter)
+      Application.put_env(:docex, :store, adapter: NonExistentAdapter)
 
       assert_raise RuntimeError, ~r/store adapter module is not available/, fn ->
         SferaSupervisor.init([])
@@ -144,7 +144,7 @@ defmodule SferaDoc.SupervisorTest do
     end
 
     test "returns nil when no store configured" do
-      Application.delete_env(:sfera_doc, :store)
+      Application.delete_env(:docex, :store)
 
       # Should not raise, just return no store worker
       {:ok, {_strategy, children}} = SferaSupervisor.init([])
@@ -156,9 +156,9 @@ defmodule SferaDoc.SupervisorTest do
   describe "chromic_pdf_spec/0" do
     @tag :skip
     test "returns ChromicPDF spec when using ChromicPDF engine" do
-      Application.put_env(:sfera_doc, :store, adapter: SferaDoc.Store.ETS)
-      Application.put_env(:sfera_doc, :pdf_engine, adapter: SferaDoc.PdfEngine.ChromicPDF)
-      Application.put_env(:sfera_doc, :chromic_pdf, session_pool: [size: 2])
+      Application.put_env(:docex, :store, adapter: Docex.Store.ETS)
+      Application.put_env(:docex, :pdf_engine, adapter: Docex.PdfEngine.ChromicPDF)
+      Application.put_env(:docex, :chromic_pdf, session_pool: [size: 2])
 
       {:ok, {_strategy, children}} = SferaSupervisor.init([])
 
@@ -176,9 +176,9 @@ defmodule SferaDoc.SupervisorTest do
     end
 
     test "excludes ChromicPDF when disabled flag is set" do
-      Application.put_env(:sfera_doc, :store, adapter: SferaDoc.Store.ETS)
-      Application.put_env(:sfera_doc, :pdf_engine, adapter: SferaDoc.PdfEngine.ChromicPDF)
-      Application.put_env(:sfera_doc, :chromic_pdf, disabled: true)
+      Application.put_env(:docex, :store, adapter: Docex.Store.ETS)
+      Application.put_env(:docex, :pdf_engine, adapter: Docex.PdfEngine.ChromicPDF)
+      Application.put_env(:docex, :chromic_pdf, disabled: true)
 
       {:ok, {_strategy, children}} = SferaSupervisor.init([])
 
@@ -192,8 +192,8 @@ defmodule SferaDoc.SupervisorTest do
     end
 
     test "excludes ChromicPDF when using different PDF engine" do
-      Application.put_env(:sfera_doc, :store, adapter: SferaDoc.Store.ETS)
-      Application.put_env(:sfera_doc, :pdf_engine, adapter: CustomPdfEngine)
+      Application.put_env(:docex, :store, adapter: Docex.Store.ETS)
+      Application.put_env(:docex, :pdf_engine, adapter: CustomPdfEngine)
 
       {:ok, {_strategy, children}} = SferaSupervisor.init([])
 
@@ -208,9 +208,9 @@ defmodule SferaDoc.SupervisorTest do
 
     @tag :skip
     test "removes disabled flag from ChromicPDF opts" do
-      Application.put_env(:sfera_doc, :store, adapter: SferaDoc.Store.ETS)
-      Application.put_env(:sfera_doc, :pdf_engine, adapter: SferaDoc.PdfEngine.ChromicPDF)
-      Application.put_env(:sfera_doc, :chromic_pdf, disabled: false, session_pool: [size: 3])
+      Application.put_env(:docex, :store, adapter: Docex.Store.ETS)
+      Application.put_env(:docex, :pdf_engine, adapter: Docex.PdfEngine.ChromicPDF)
+      Application.put_env(:docex, :chromic_pdf, disabled: false, session_pool: [size: 3])
 
       {:ok, {_strategy, children}} = SferaSupervisor.init([])
 
@@ -229,7 +229,7 @@ defmodule SferaDoc.SupervisorTest do
 
   describe "multiple configuration scenarios" do
     test "handles minimal configuration" do
-      Application.put_env(:sfera_doc, :store, adapter: SferaDoc.Store.ETS)
+      Application.put_env(:docex, :store, adapter: Docex.Store.ETS)
 
       {:ok, {_strategy, children}} = SferaSupervisor.init([])
 
@@ -238,11 +238,11 @@ defmodule SferaDoc.SupervisorTest do
     end
 
     test "handles full configuration with all components enabled" do
-      Application.put_env(:sfera_doc, :store, adapter: SferaDoc.Store.ETS)
-      Application.put_env(:sfera_doc, :cache, enabled: true)
-      Application.put_env(:sfera_doc, :pdf_hot_cache, adapter: :ets)
-      Application.put_env(:sfera_doc, :pdf_engine, adapter: SferaDoc.PdfEngine.ChromicPDF)
-      Application.put_env(:sfera_doc, :chromic_pdf, [])
+      Application.put_env(:docex, :store, adapter: Docex.Store.ETS)
+      Application.put_env(:docex, :cache, enabled: true)
+      Application.put_env(:docex, :pdf_hot_cache, adapter: :ets)
+      Application.put_env(:docex, :pdf_engine, adapter: Docex.PdfEngine.ChromicPDF)
+      Application.put_env(:docex, :chromic_pdf, [])
 
       {:ok, {_strategy, children}} = SferaSupervisor.init([])
 

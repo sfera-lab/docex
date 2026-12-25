@@ -1,11 +1,11 @@
-defmodule SferaDoc.TemplateEngine.Solid do
+defmodule Docex.TemplateEngine.Solid do
   @moduledoc """
   Default template engine adapter backed by `Solid`.
   """
 
   require Logger
 
-  @behaviour SferaDoc.TemplateEngine.Adapter
+  @behaviour Docex.TemplateEngine.Adapter
 
   @impl true
   def parse(template_body), do: Solid.parse(template_body)
@@ -17,7 +17,7 @@ defmodule SferaDoc.TemplateEngine.Solid do
         {:ok, IO.iodata_to_binary(iolist)}
 
       {:ok, iolist, warnings} ->
-        Logger.warning("SferaDoc: template rendering warnings: #{inspect(warnings)}")
+        Logger.warning("Docex: template rendering warnings: #{inspect(warnings)}")
         {:ok, IO.iodata_to_binary(iolist)}
 
       {:error, errors, partial_iolist} ->

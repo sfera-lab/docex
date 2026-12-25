@@ -1,16 +1,16 @@
 ---
 title: Configuration
-description: Complete reference for all SferaDoc configuration options.
+description: Complete reference for all Docex configuration options.
 order: 2
 ---
 
-All options are set via `Application.put_env/3` / `config :sfera_doc, ...` and are read at runtime (unless noted as compile-time).
+All options are set via `Application.put_env/3` / `config :docex, ...` and are read at runtime (unless noted as compile-time).
 
 ## Store
 
 ```elixir
-config :sfera_doc, :store,
-  adapter: SferaDoc.Store.Ecto,   # required — see Store Adapters
+config :docex, :store,
+  adapter: Docex.Store.Ecto,   # required — see Store Adapters
   repo: MyApp.Repo,               # required when using Ecto
   table_name: "sfera_doc_templates"  # compile-time, default shown
 ```
@@ -22,7 +22,7 @@ config :sfera_doc, :store,
 Parsed Liquid ASTs are cached in ETS to avoid re-parsing templates on every render.
 
 ```elixir
-config :sfera_doc, :cache,
+config :docex, :cache,
   enabled: true,   # default: true
   ttl: 300         # seconds, default: 300
 ```
@@ -33,10 +33,10 @@ Required when using the Redis store adapter or the Redis PDF hot cache.
 
 ```elixir
 # As a URI
-config :sfera_doc, :redis, "redis://localhost:6379/0"
+config :docex, :redis, "redis://localhost:6379/0"
 
 # As a keyword list
-config :sfera_doc, :redis,
+config :docex, :redis,
   host: "localhost",
   port: 6379
 ```
@@ -46,7 +46,7 @@ config :sfera_doc, :redis,
 An optional ephemeral cache for rendered PDF binaries. Backed by Redis or ETS.
 
 ```elixir
-config :sfera_doc, :pdf_hot_cache,
+config :docex, :pdf_hot_cache,
   adapter: :redis,  # :redis or :ets
   ttl: 60           # seconds, default: 60
 ```
@@ -61,19 +61,19 @@ An optional durable store for rendered PDFs, independent of the hot cache.
 
 ```elixir
 # Amazon S3
-config :sfera_doc, :pdf_object_store,
-  adapter: SferaDoc.PdfEngine.ObjectStore.S3,
+config :docex, :pdf_object_store,
+  adapter: Docex.PdfEngine.ObjectStore.S3,
   bucket: "my-pdf-bucket",
   prefix: "pdfs/"
 
 # Azure Blob Storage
-config :sfera_doc, :pdf_object_store,
-  adapter: SferaDoc.PdfEngine.ObjectStore.Azure,
+config :docex, :pdf_object_store,
+  adapter: Docex.PdfEngine.ObjectStore.Azure,
   container: "pdfs"
 
 # Local filesystem
-config :sfera_doc, :pdf_object_store,
-  adapter: SferaDoc.PdfEngine.ObjectStore.FileSystem,
+config :docex, :pdf_object_store,
+  adapter: Docex.PdfEngine.ObjectStore.FileSystem,
   path: "/var/app/pdfs"
 ```
 
@@ -82,7 +82,7 @@ config :sfera_doc, :pdf_object_store,
 Options forwarded directly to the `ChromicPDF` supervisor and `print_to_pdf/2`.
 
 ```elixir
-config :sfera_doc, :chromic_pdf,
+config :docex, :chromic_pdf,
   # Disable when Chrome is unavailable (e.g. in tests)
   disabled: false,
   # Any other ChromicPDF options...
@@ -94,11 +94,11 @@ config :sfera_doc, :chromic_pdf,
 Override the default template engine or PDF engine:
 
 ```elixir
-config :sfera_doc, :template_engine,
-  adapter: MyApp.CustomTemplateEngine   # default: SferaDoc.TemplateEngine.Solid
+config :docex, :template_engine,
+  adapter: MyApp.CustomTemplateEngine   # default: Docex.TemplateEngine.Solid
 
-config :sfera_doc, :pdf_engine,
-  adapter: MyApp.CustomPdfEngine        # default: SferaDoc.PdfEngine.ChromicPDF
+config :docex, :pdf_engine,
+  adapter: MyApp.CustomPdfEngine        # default: Docex.PdfEngine.ChromicPDF
 ```
 
 See [Custom Adapters](/docs/custom-adapters) for details.
@@ -117,5 +117,5 @@ See [Custom Adapters](/docs/custom-adapters) for details.
 | `:pdf_hot_cache, :ttl` | integer | `60` | Seconds |
 | `:pdf_object_store, :adapter` | module | disabled | |
 | `:chromic_pdf` | keyword | `[]` | Passed to ChromicPDF |
-| `:template_engine, :adapter` | module | `SferaDoc.TemplateEngine.Solid` | |
-| `:pdf_engine, :adapter` | module | `SferaDoc.PdfEngine.ChromicPDF` | |
+| `:template_engine, :adapter` | module | `Docex.TemplateEngine.Solid` | |
+| `:pdf_engine, :adapter` | module | `Docex.PdfEngine.ChromicPDF` | |

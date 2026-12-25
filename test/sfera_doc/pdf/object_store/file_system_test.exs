@@ -1,15 +1,15 @@
-defmodule SferaDoc.Pdf.ObjectStore.FileSystemTest do
+defmodule Docex.Pdf.ObjectStore.FileSystemTest do
   use ExUnit.Case, async: false
 
   @moduletag :file_system
 
-  alias SferaDoc.Pdf.ObjectStore.FileSystem
+  alias Docex.Pdf.ObjectStore.FileSystem
 
-  @test_base_path "/tmp/sfera_doc_test_#{System.system_time()}"
+  @test_base_path "/tmp/docex_test_#{System.system_time()}"
 
   setup do
     # Configure FileSystem adapter with test path
-    Application.put_env(:sfera_doc, :pdf_object_store,
+    Application.put_env(:docex, :pdf_object_store,
       adapter: FileSystem,
       path: @test_base_path,
       prefix: "test/"
@@ -205,7 +205,7 @@ defmodule SferaDoc.Pdf.ObjectStore.FileSystemTest do
   describe "configuration without prefix" do
     test "works correctly without prefix configuration" do
       # Reconfigure without prefix
-      Application.put_env(:sfera_doc, :pdf_object_store,
+      Application.put_env(:docex, :pdf_object_store,
         adapter: FileSystem,
         path: @test_base_path
       )
@@ -228,11 +228,11 @@ defmodule SferaDoc.Pdf.ObjectStore.FileSystemTest do
     test "handles write errors gracefully" do
       if :os.type() != {:win32, :nt} do
         # Create a read-only directory to force write errors
-        readonly_path = "/tmp/sfera_doc_readonly_#{System.system_time()}"
+        readonly_path = "/tmp/docex_readonly_#{System.system_time()}"
         File.mkdir_p!(readonly_path)
         File.chmod!(readonly_path, 0o444)
 
-        Application.put_env(:sfera_doc, :pdf_object_store,
+        Application.put_env(:docex, :pdf_object_store,
           adapter: FileSystem,
           path: readonly_path
         )
@@ -246,7 +246,7 @@ defmodule SferaDoc.Pdf.ObjectStore.FileSystemTest do
         File.rm_rf!(readonly_path)
 
         # Restore config
-        Application.put_env(:sfera_doc, :pdf_object_store,
+        Application.put_env(:docex, :pdf_object_store,
           adapter: FileSystem,
           path: @test_base_path,
           prefix: "test/"

@@ -1,4 +1,4 @@
-defmodule SferaDoc.TestRepo.Migrations.CreateSferaDocTemplates do
+defmodule Docex.TestRepo.Migrations.CreateDocexTemplates do
   use Ecto.Migration
 
   def up do

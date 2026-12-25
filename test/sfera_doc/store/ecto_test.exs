@@ -1,14 +1,14 @@
-defmodule SferaDoc.Store.EctoTest do
+defmodule Docex.Store.EctoTest do
   use ExUnit.Case, async: false
 
   @moduletag :ecto
 
-  alias SferaDoc.{Store, Template}
+  alias Docex.{Store, Template}
 
   setup do
     # Ensure table exists (migration tests may drop it)
     Ecto.Adapters.SQL.query!(
-      SferaDoc.TestRepo,
+      Docex.TestRepo,
       """
       CREATE TABLE IF NOT EXISTS sfera_doc_templates (
         id BLOB PRIMARY KEY,
@@ -24,26 +24,26 @@ defmodule SferaDoc.Store.EctoTest do
     )
 
     Ecto.Adapters.SQL.query!(
-      SferaDoc.TestRepo,
+      Docex.TestRepo,
       "CREATE INDEX IF NOT EXISTS sfera_doc_templates_name_index ON sfera_doc_templates (name)"
     )
 
     Ecto.Adapters.SQL.query!(
-      SferaDoc.TestRepo,
+      Docex.TestRepo,
       "CREATE UNIQUE INDEX IF NOT EXISTS sfera_doc_templates_name_version_index ON sfera_doc_templates (name, version)"
     )
 
     # Clear table between tests
-    Ecto.Adapters.SQL.query!(SferaDoc.TestRepo, "DELETE FROM sfera_doc_templates")
+    Ecto.Adapters.SQL.query!(Docex.TestRepo, "DELETE FROM sfera_doc_templates")
 
     # Configure Ecto store
-    Application.put_env(:sfera_doc, :store,
-      adapter: SferaDoc.Store.Ecto,
-      repo: SferaDoc.TestRepo
+    Application.put_env(:docex, :store,
+      adapter: Docex.Store.Ecto,
+      repo: Docex.TestRepo
     )
 
     on_exit(fn ->
-      Application.delete_env(:sfera_doc, :store)
+      Application.delete_env(:docex, :store)
     end)
 
     :ok
@@ -51,7 +51,7 @@ defmodule SferaDoc.Store.EctoTest do
 
   describe "worker_spec/0" do
     test "returns nil (repo managed by host app)" do
-      assert SferaDoc.Store.Ecto.worker_spec() == nil
+      assert Docex.Store.Ecto.worker_spec() == nil
     end
   end
 
@@ -83,8 +83,8 @@ defmodule SferaDoc.Store.EctoTest do
 
     test "handles database errors gracefully" do
       # Simulate database error by configuring invalid repo
-      Application.put_env(:sfera_doc, :store,
-        adapter: SferaDoc.Store.Ecto,
+      Application.put_env(:docex, :store,
+        adapter: Docex.Store.Ecto,
         repo: NonExistentRepo
       )
 
@@ -121,8 +121,8 @@ defmodule SferaDoc.Store.EctoTest do
     end
 
     test "handles database errors gracefully" do
-      Application.put_env(:sfera_doc, :store,
-        adapter: SferaDoc.Store.Ecto,
+      Application.put_env(:docex, :store,
+        adapter: Docex.Store.Ecto,
         repo: NonExistentRepo
       )
 
@@ -209,8 +209,8 @@ defmodule SferaDoc.Store.EctoTest do
     end
 
     test "handles database errors gracefully" do
-      Application.put_env(:sfera_doc, :store,
-        adapter: SferaDoc.Store.Ecto,
+      Application.put_env(:docex, :store,
+        adapter: Docex.Store.Ecto,
         repo: NonExistentRepo
       )
 
@@ -258,8 +258,8 @@ defmodule SferaDoc.Store.EctoTest do
     end
 
     test "handles database errors gracefully" do
-      Application.put_env(:sfera_doc, :store,
-        adapter: SferaDoc.Store.Ecto,
+      Application.put_env(:docex, :store,
+        adapter: Docex.Store.Ecto,
         repo: NonExistentRepo
       )
 
@@ -294,8 +294,8 @@ defmodule SferaDoc.Store.EctoTest do
     end
 
     test "handles database errors gracefully" do
-      Application.put_env(:sfera_doc, :store,
-        adapter: SferaDoc.Store.Ecto,
+      Application.put_env(:docex, :store,
+        adapter: Docex.Store.Ecto,
         repo: NonExistentRepo
       )
 
@@ -349,8 +349,8 @@ defmodule SferaDoc.Store.EctoTest do
     end
 
     test "handles database errors gracefully" do
-      Application.put_env(:sfera_doc, :store,
-        adapter: SferaDoc.Store.Ecto,
+      Application.put_env(:docex, :store,
+        adapter: Docex.Store.Ecto,
         repo: NonExistentRepo
       )
 
@@ -393,8 +393,8 @@ defmodule SferaDoc.Store.EctoTest do
     end
 
     test "handles database errors gracefully" do
-      Application.put_env(:sfera_doc, :store,
-        adapter: SferaDoc.Store.Ecto,
+      Application.put_env(:docex, :store,
+        adapter: Docex.Store.Ecto,
         repo: NonExistentRepo
       )
 

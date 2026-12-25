@@ -1,7 +1,7 @@
-defmodule SferaDoc.TemplateEngine.SolidTest do
+defmodule Docex.TemplateEngine.SolidTest do
   use ExUnit.Case, async: true
 
-  alias SferaDoc.TemplateEngine.Solid
+  alias Docex.TemplateEngine.Solid
 
   describe "parse/1" do
     test "parses valid Liquid template" do
@@ -116,7 +116,7 @@ defmodule SferaDoc.TemplateEngine.SolidTest do
               {:ok, iolist, warnings} ->
                 require Logger
 
-                Logger.warning("SferaDoc: template rendering warnings: #{inspect(warnings)}")
+                Logger.warning("Docex: template rendering warnings: #{inspect(warnings)}")
 
                 {:ok, IO.iodata_to_binary(iolist)}
 
@@ -143,7 +143,7 @@ defmodule SferaDoc.TemplateEngine.SolidTest do
 
           {:ok, iolist, warnings} ->
             require Logger
-            Logger.warning("SferaDoc: template rendering warnings: #{inspect(warnings)}")
+            Logger.warning("Docex: template rendering warnings: #{inspect(warnings)}")
             {:ok, IO.iodata_to_binary(iolist)}
 
           {:error, errors, partial_iolist} ->
@@ -167,7 +167,7 @@ defmodule SferaDoc.TemplateEngine.SolidTest do
 
           {:ok, iolist, warnings} ->
             require Logger
-            Logger.warning("SferaDoc: template rendering warnings: #{inspect(warnings)}")
+            Logger.warning("Docex: template rendering warnings: #{inspect(warnings)}")
             {:ok, IO.iodata_to_binary(iolist)}
 
           {:error, errors, partial_iolist} ->
@@ -195,7 +195,7 @@ defmodule SferaDoc.TemplateEngine.SolidTest do
               {:ok, iolist, warnings} ->
                 require Logger
 
-                Logger.warning("SferaDoc: template rendering warnings: #{inspect(warnings)}")
+                Logger.warning("Docex: template rendering warnings: #{inspect(warnings)}")
 
                 {:ok, IO.iodata_to_binary(iolist)}
 

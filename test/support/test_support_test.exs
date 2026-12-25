@@ -1,12 +1,12 @@
-defmodule SferaDoc.TestSupportTest do
+defmodule Docex.TestSupportTest do
   use ExUnit.Case, async: false
 
-  alias SferaDoc.TestSupport
+  alias Docex.TestSupport
 
   describe "reset_counters/0" do
     test "creates table if it doesn't exist" do
       # Ensure table doesn't exist
-      table = :sfera_doc_test_counters
+      table = :docex_test_counters
 
       if :ets.whereis(table) != :undefined do
         :ets.delete(table)
@@ -56,7 +56,7 @@ defmodule SferaDoc.TestSupportTest do
     end
 
     test "creates table if it doesn't exist" do
-      table = :sfera_doc_test_counters
+      table = :docex_test_counters
       :ets.delete(table)
 
       # Increment should create table if needed
@@ -82,7 +82,7 @@ defmodule SferaDoc.TestSupportTest do
     end
 
     test "creates table if it doesn't exist" do
-      table = :sfera_doc_test_counters
+      table = :docex_test_counters
       :ets.delete(table)
 
       # get_counter should create table if needed

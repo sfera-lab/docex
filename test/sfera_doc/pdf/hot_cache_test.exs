@@ -1,13 +1,13 @@
-defmodule SferaDoc.Pdf.HotCacheTest do
+defmodule Docex.Pdf.HotCacheTest do
   use ExUnit.Case, async: false
 
-  alias SferaDoc.Pdf.HotCache
+  alias Docex.Pdf.HotCache
 
   @pdf_binary <<37, 80, 68, 70>> <> String.duplicate("test pdf content", 100)
 
   describe "worker_spec/0 when disabled" do
     setup do
-      Application.delete_env(:sfera_doc, :pdf_hot_cache)
+      Application.delete_env(:docex, :pdf_hot_cache)
       :ok
     end
 
@@ -27,7 +27,7 @@ defmodule SferaDoc.Pdf.HotCacheTest do
       end
 
       # Configure ETS backend
-      Application.put_env(:sfera_doc, :pdf_hot_cache, adapter: :ets, ttl: 2)
+      Application.put_env(:docex, :pdf_hot_cache, adapter: :ets, ttl: 2)
 
       # Start HotCache
       {:ok, _pid} = HotCache.start_link()
@@ -43,7 +43,7 @@ defmodule SferaDoc.Pdf.HotCacheTest do
             end
         end
 
-        Application.delete_env(:sfera_doc, :pdf_hot_cache)
+        Application.delete_env(:docex, :pdf_hot_cache)
       end)
 
       :ok
@@ -161,8 +161,8 @@ defmodule SferaDoc.Pdf.HotCacheTest do
       Redix.command!(conn, ["FLUSHDB"])
 
       # Configure Redis backend
-      Application.put_env(:sfera_doc, :pdf_hot_cache, adapter: :redis, ttl: 2)
-      Application.put_env(:sfera_doc, :redis, host: "localhost", port: 6379)
+      Application.put_env(:docex, :pdf_hot_cache, adapter: :redis, ttl: 2)
+      Application.put_env(:docex, :redis, host: "localhost", port: 6379)
 
       # Start HotCache (it will start its own named Redis connection)
       {:ok, _pid} = HotCache.start_link()
@@ -183,8 +183,8 @@ defmodule SferaDoc.Pdf.HotCacheTest do
         # Small delay to ensure cleanup completes
         Process.sleep(100)
 
-        Application.delete_env(:sfera_doc, :pdf_hot_cache)
-        Application.delete_env(:sfera_doc, :redis)
+        Application.delete_env(:docex, :pdf_hot_cache)
+        Application.delete_env(:docex, :redis)
       end)
 
       %{conn: conn}
@@ -233,14 +233,14 @@ defmodule SferaDoc.Pdf.HotCacheTest do
       :ok = HotCache.put("mytemplate", 5, "abc123", @pdf_binary)
 
       # Check the key exists with the expected format
-      key = "sfera_doc:pdf:mytemplate:5:abc123"
+      key = "docex:pdf:mytemplate:5:abc123"
       assert {:ok, @pdf_binary} = Redix.command(conn, ["GET", key])
     end
 
     test "verifies Redis TTL is set", %{conn: conn} do
       :ok = HotCache.put("test", 1, "hash", @pdf_binary)
 
-      key = "sfera_doc:pdf:test:1:hash"
+      key = "docex:pdf:test:1:hash"
       {:ok, ttl} = Redix.command(conn, ["TTL", key])
 
       # TTL should be around 2 seconds (within a small margin)
@@ -290,7 +290,7 @@ defmodule SferaDoc.Pdf.HotCacheTest do
 
   describe "disabled backend" do
     setup do
-      Application.delete_env(:sfera_doc, :pdf_hot_cache)
+      Application.delete_env(:docex, :pdf_hot_cache)
       :ok
     end
 
@@ -313,7 +313,7 @@ defmodule SferaDoc.Pdf.HotCacheTest do
         pid -> GenServer.stop(pid)
       end
 
-      Application.put_env(:sfera_doc, :pdf_hot_cache, adapter: :ets, ttl: 2)
+      Application.put_env(:docex, :pdf_hot_cache, adapter: :ets, ttl: 2)
       {:ok, _pid} = HotCache.start_link()
 
       on_exit(fn ->
@@ -322,7 +322,7 @@ defmodule SferaDoc.Pdf.HotCacheTest do
           pid -> if Process.alive?(pid), do: GenServer.stop(pid)
         end
 
-        Application.delete_env(:sfera_doc, :pdf_hot_cache)
+        Application.delete_env(:docex, :pdf_hot_cache)
       end)
 
       :ok
@@ -367,8 +367,8 @@ defmodule SferaDoc.Pdf.HotCacheTest do
       end
 
       redis_url = "redis://localhost:6379"
-      Application.put_env(:sfera_doc, :redis, redis_url)
-      Application.put_env(:sfera_doc, :pdf_hot_cache, adapter: :redis, ttl: 2)
+      Application.put_env(:docex, :redis, redis_url)
+      Application.put_env(:docex, :pdf_hot_cache, adapter: :redis, ttl: 2)
 
       # This should work with string URL
       {:ok, _pid} = HotCache.start_link()
@@ -390,8 +390,8 @@ defmodule SferaDoc.Pdf.HotCacheTest do
         pid -> if Process.alive?(pid), do: GenServer.stop(pid, :normal, 1000)
       end
 
-      Application.delete_env(:sfera_doc, :redis)
-      Application.delete_env(:sfera_doc, :pdf_hot_cache)
+      Application.delete_env(:docex, :redis)
+      Application.delete_env(:docex, :pdf_hot_cache)
     end
 
     test "normalizes keyword list configuration" do
@@ -401,8 +401,8 @@ defmodule SferaDoc.Pdf.HotCacheTest do
       end
 
       redis_opts = [host: "localhost", port: 6379]
-      Application.put_env(:sfera_doc, :redis, redis_opts)
-      Application.put_env(:sfera_doc, :pdf_hot_cache, adapter: :redis, ttl: 2)
+      Application.put_env(:docex, :redis, redis_opts)
+      Application.put_env(:docex, :pdf_hot_cache, adapter: :redis, ttl: 2)
 
       # This should work with keyword list
       {:ok, _pid} = HotCache.start_link()
@@ -424,8 +424,8 @@ defmodule SferaDoc.Pdf.HotCacheTest do
         pid -> if Process.alive?(pid), do: GenServer.stop(pid, :normal, 1000)
       end
 
-      Application.delete_env(:sfera_doc, :redis)
-      Application.delete_env(:sfera_doc, :pdf_hot_cache)
+      Application.delete_env(:docex, :redis)
+      Application.delete_env(:docex, :pdf_hot_cache)
     end
 
     test "uses hot_cache-specific redis config when provided" do
@@ -435,9 +435,9 @@ defmodule SferaDoc.Pdf.HotCacheTest do
       end
 
       # Set different configs
-      Application.put_env(:sfera_doc, :redis, host: "wrong", port: 1234)
+      Application.put_env(:docex, :redis, host: "wrong", port: 1234)
 
-      Application.put_env(:sfera_doc, :pdf_hot_cache,
+      Application.put_env(:docex, :pdf_hot_cache,
         adapter: :redis,
         ttl: 2,
         redis: [host: "localhost", port: 6379]
@@ -463,8 +463,8 @@ defmodule SferaDoc.Pdf.HotCacheTest do
         pid -> if Process.alive?(pid), do: GenServer.stop(pid, :normal, 1000)
       end
 
-      Application.delete_env(:sfera_doc, :redis)
-      Application.delete_env(:sfera_doc, :pdf_hot_cache)
+      Application.delete_env(:docex, :redis)
+      Application.delete_env(:docex, :pdf_hot_cache)
     end
 
     test "uses hot_cache-specific redis URL when provided" do
@@ -474,9 +474,9 @@ defmodule SferaDoc.Pdf.HotCacheTest do
       end
 
       # Set different configs
-      Application.put_env(:sfera_doc, :redis, host: "wrong", port: 1234)
+      Application.put_env(:docex, :redis, host: "wrong", port: 1234)
 
-      Application.put_env(:sfera_doc, :pdf_hot_cache,
+      Application.put_env(:docex, :pdf_hot_cache,
         adapter: :redis,
         ttl: 2,
         redis: "redis://localhost:6379"
@@ -502,8 +502,8 @@ defmodule SferaDoc.Pdf.HotCacheTest do
         pid -> if Process.alive?(pid), do: GenServer.stop(pid, :normal, 1000)
       end
 
-      Application.delete_env(:sfera_doc, :redis)
-      Application.delete_env(:sfera_doc, :pdf_hot_cache)
+      Application.delete_env(:docex, :redis)
+      Application.delete_env(:docex, :pdf_hot_cache)
     end
   end
 end

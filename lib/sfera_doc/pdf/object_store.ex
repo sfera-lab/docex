@@ -1,4 +1,4 @@
-defmodule SferaDoc.Pdf.ObjectStore do
+defmodule Docex.Pdf.ObjectStore do
   @moduledoc """
   Facade for the PDF object storage tier.
 
@@ -8,8 +8,8 @@ defmodule SferaDoc.Pdf.ObjectStore do
 
   Configure an adapter to enable this tier:
 
-      config :sfera_doc, :pdf_object_store,
-        adapter: SferaDoc.Pdf.ObjectStore.S3,
+      config :docex, :pdf_object_store,
+        adapter: Docex.Pdf.ObjectStore.S3,
         bucket: "my-pdfs"
 
   If no adapter is configured, all operations are no-ops and `get/3` always returns
@@ -19,9 +19,9 @@ defmodule SferaDoc.Pdf.ObjectStore do
 
   | Module | Storage |
   |---|---|
-  | `SferaDoc.Pdf.ObjectStore.S3` | Amazon S3 or S3-compatible |
-  | `SferaDoc.Pdf.ObjectStore.Azure` | Azure Blob Storage |
-  | `SferaDoc.Pdf.ObjectStore.FileSystem` | Local / shared file system |
+  | `Docex.Pdf.ObjectStore.S3` | Amazon S3 or S3-compatible |
+  | `Docex.Pdf.ObjectStore.Azure` | Azure Blob Storage |
+  | `Docex.Pdf.ObjectStore.FileSystem` | Local / shared file system |
   """
 
   require Logger
@@ -73,7 +73,7 @@ defmodule SferaDoc.Pdf.ObjectStore do
 
           {:error, reason} ->
             Logger.warning(
-              "SferaDoc.Pdf.ObjectStore: failed to store PDF #{name}/#{version} #{inspect(reason)}"
+              "Docex.Pdf.ObjectStore: failed to store PDF #{name}/#{version} #{inspect(reason)}"
             )
 
             :ok
@@ -86,6 +86,6 @@ defmodule SferaDoc.Pdf.ObjectStore do
   # ---------------------------------------------------------------------------
 
   defp adapter do
-    SferaDoc.Config.pdf_object_store_adapter()
+    Docex.Config.pdf_object_store_adapter()
   end
 end

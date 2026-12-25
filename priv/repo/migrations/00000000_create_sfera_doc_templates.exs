@@ -1,11 +1,11 @@
-defmodule MyApp.Repo.Migrations.CreateSferaDocTemplates do
+defmodule MyApp.Repo.Migrations.CreateDocexTemplates do
   use Ecto.Migration
 
   # This is the expanded reference migration. For most setups you can use the
   # shorter form instead:
   #
-  #     defmodule MyApp.Repo.Migrations.CreateSferaDocTemplates do
-  #       use SferaDoc.Store.Ecto.Migration
+  #     defmodule MyApp.Repo.Migrations.CreateDocexTemplates do
+  #       use Docex.Store.Ecto.Migration
   #     end
   #
   # Use this expanded form only when you need to customise columns, indexes,

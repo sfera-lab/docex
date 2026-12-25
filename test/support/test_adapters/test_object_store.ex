@@ -1,10 +1,10 @@
-defmodule SferaDoc.TestObjectStore do
+defmodule Docex.TestObjectStore do
   @moduledoc false
-  @behaviour SferaDoc.Pdf.ObjectStore.Adapter
+  @behaviour Docex.Pdf.ObjectStore.Adapter
 
-  alias SferaDoc.TestSupport
+  alias Docex.TestSupport
 
-  @table :sfera_doc_test_object_store
+  @table :docex_test_object_store
 
   @impl true
   def worker_spec, do: nil
